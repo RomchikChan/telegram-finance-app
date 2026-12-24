@@ -2,637 +2,313 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Smart Finance ASCII TUI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Smart Finance — Variant A (CSS + ASCII)</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0c1017;
-      --surface: #121822;
-      --surface-2: #192230;
-      --border: #2a374b;
-      --text: #eef3f9;
-      --muted: #8fa0b5;
-      --accent: #3b82f6;
-      --income: #22c55e;
-      --expense: #ef4444;
-      --overlay: 0.82;
-      --blur: 14px;
-      --mono: "JetBrains Mono", "Fira Code", "DejaVu Sans Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --bg: #0b0f16;
+      --panel: rgba(18, 24, 34, 0.88);
+      --panel-2: rgba(25, 34, 48, 0.92);
+      --line: #2b3a50;
+      --text: #e6edf5;
+      --muted: #8b9bb0;
+      --accent: #40a7e3;
+      --inc: #34c759;
+      --exp: #ff453a;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
-
-    body.light-theme {
-      --bg: #e9eef5;
-      --surface: #ffffff;
-      --surface-2: #f1f5f9;
-      --border: #cbd5e1;
+    body.light {
+      --bg: #eef2f7;
+      --panel: rgba(255, 255, 255, 0.9);
+      --panel-2: rgba(241, 245, 249, 0.95);
+      --line: #cbd5e1;
       --text: #0f172a;
       --muted: #475569;
-      --accent: #2563eb;
-      --income: #15803d;
-      --expense: #b91c1c;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: var(--mono);
-      font-variant-ligatures: none;
       background: var(--bg);
       color: var(--text);
-      min-height: 100dvh;
-      padding: calc(10px + env(safe-area-inset-top)) 10px calc(24px + env(safe-area-inset-bottom));
-      position: relative;
-      overflow-x: hidden;
-    }
-
-    .bg-photo {
-      position: fixed;
-      inset: 0;
+      min-height: 100vh;
       background-size: cover;
       background-position: center;
-      z-index: -2;
-      opacity: 0.45;
-    }
-
-    .bg-scrim {
-      position: fixed;
-      inset: 0;
-      background: color-mix(in srgb, var(--bg) calc(var(--overlay) * 100%), transparent);
-      backdrop-filter: blur(var(--blur));
-      -webkit-backdrop-filter: blur(var(--blur));
-      z-index: -1;
-    }
-
-    .app {
-      max-width: 680px;
-      margin: 0 auto;
+      background-attachment: fixed;
+      padding: 14px;
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      justify-content: center;
     }
-
-    .panel {
-      background: color-mix(in srgb, var(--surface) 90%, transparent);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
+    .wrap { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 10px; }
+    .box {
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 12px;
     }
-
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-
-    .brand { font-size: 13px; font-weight: 700; }
-    .sub { font-size: 11px; color: var(--income); }
-    .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-
-    button, select, input, .file-btn {
+    .hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .title { font-size: 14px; font-weight: 700; letter-spacing: 0.04em; }
+    .tag { font-size: 11px; color: var(--muted); }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    button, input, select, label.btn {
       font-family: var(--mono);
       font-size: 12px;
       color: var(--text);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 7px 9px;
-      outline: none;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+    input, select { width: 100%; cursor: text; }
+    select { cursor: pointer; }
+    label.btn input { display: none; }
+    .btn-inc { border-color: rgba(52,199,89,0.5); color: var(--inc); font-weight: 700; }
+    .btn-exp { border-color: rgba(255,69,58,0.5); color: var(--exp); font-weight: 700; }
+    .btn-acc { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+    .active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .kpi > div { border: 1px solid var(--line); border-radius: 4px; padding: 8px; background: var(--panel-2); }
+    .kpi .k { font-size: 10px; color: var(--muted); }
+    .kpi .v { font-size: 15px; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .inc { color: var(--inc); }
+    .exp { color: var(--exp); }
+
+    .grid-add { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 6px; }
+    .grid-flt { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 6px; margin-top: 6px; }
+    @media (max-width: 480px) {
+      .kpi { grid-template-columns: 1fr; }
+      .grid-add, .grid-flt { grid-template-columns: 1fr; }
     }
 
-    button, .file-btn { cursor: pointer; font-weight: 600; }
-    .file-btn input { display: none; }
-    .btn-inc { background: rgba(34, 197, 94, 0.16); border-color: rgba(34, 197, 94, 0.45); color: var(--income); }
-    .btn-exp { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: var(--expense); }
-    .btn-acc { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .ascii-list { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+    .bar-row { display: grid; grid-template-columns: 92px 1fr 78px; gap: 8px; align-items: center; }
+    .bar-track { overflow: hidden; white-space: nowrap; color: var(--accent); letter-spacing: 0; }
+    .bar-track span.empty { color: var(--line); }
 
-    .tui-wrap {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    pre.tui {
-      font-family: var(--mono);
-      font-variant-ligatures: none;
-      font-size: clamp(9px, 2.05vw, 12px);
-      line-height: 1.2;
-      letter-spacing: 0;
-      white-space: pre;
-      color: var(--text);
-    }
-
-    .inc { color: var(--income); }
-    .exp { color: var(--expense); }
-    .mut { color: var(--muted); }
-    .acc { color: var(--accent); }
-
-    .form-grid {
+    .tx-item {
       display: grid;
-      grid-template-columns: 1.6fr 1fr 1.1fr auto auto;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .filters-grid {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr 1fr 0.9fr;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    @media (max-width: 600px) {
-      .form-grid { grid-template-columns: 1fr 1fr; }
-      .form-grid #desc { grid-column: 1 / -1; }
-      .filters-grid { grid-template-columns: 1fr 1fr; }
-    }
-
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      display: none;
+      grid-template-columns: 52px 1fr auto auto;
+      gap: 8px;
       align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 50;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--line);
+      font-size: 12px;
     }
-    .modal.open { display: flex; }
-    .modal-card {
-      width: 100%;
-      max-width: 460px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .color-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .color-item {
-      display: flex; align-items: center; justify-content: space-between;
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px;
-      padding: 6px 10px; font-size: 12px;
-    }
-    .color-item input[type="color"] { width: 32px; height: 22px; padding: 0; border: none; background: transparent; }
+    .tx-item:last-child { border-bottom: none; }
+    .tx-desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tx-del { padding: 3px 7px; font-size: 11px; color: var(--muted); }
 
     .toast {
-      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
-      background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      padding: 8px 14px; border-radius: 999px; font-size: 12px;
-      opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 100;
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; border: 1px solid var(--line);
+      padding: 8px 14px; border-radius: 4px; font-size: 12px;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 99;
     }
     .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <div class="bg-photo" id="bgPhoto"></div>
-  <div class="bg-scrim"></div>
-
-  <div class="app">
-    <div class="panel">
-      <div class="topbar">
+  <div class="wrap">
+    <div class="box">
+      <div class="hdr">
         <div>
-          <div class="brand">Smart Finance ASCII TUI</div>
-          <div class="sub">● ONLINE</div>
+          <div class="title">[SMART FINANCE // VAR A]</div>
+          <div class="tag" id="status">MODE: CSS-ASCII</div>
         </div>
-        <div class="actions">
-          <button type="button" id="btnDemo">Демо</button>
-          <button type="button" id="btnExport">JSON</button>
-          <button type="button" id="btnCsv">CSV</button>
-          <label class="file-btn">Импорт<input type="file" id="importInput" accept="application/json"></label>
-          <button type="button" id="btnAdmin">Админка</button>
+        <div class="row" style="margin-top:0;">
+          <button onclick="app.demo()">DEMO</button>
+          <button onclick="app.exportJson()">JSON</button>
+          <label class="btn">IMP<input type="file" accept="application/json" onchange="app.importJson(event)"></label>
+          <button onclick="app.changeBg()">BG</button>
+          <button onclick="app.toggleTheme()">THM</button>
         </div>
       </div>
-
-      <div class="tui-wrap">
-        <pre class="tui" id="tuiScreen"></pre>
+      <div class="row">
+        <button class="active" id="p-all" onclick="app.setPeriod('all')">ALL</button>
+        <button id="p-month" onclick="app.setPeriod('month')">30D</button>
+        <button id="p-week" onclick="app.setPeriod('week')">7D</button>
       </div>
+    </div>
 
-      <div class="form-grid">
-        <input type="text" id="desc" placeholder="Описание">
-        <input type="number" id="amt" placeholder="Сумма ₽" inputmode="decimal" min="0.01" step="0.01">
+    <div class="box kpi">
+      <div><div class="k">BALANCE</div><div class="v" id="bal">0 ₽</div></div>
+      <div><div class="k">INCOME</div><div class="v inc" id="inc">0 ₽</div></div>
+      <div><div class="k">EXPENSE</div><div class="v exp" id="exp">0 ₽</div></div>
+    </div>
+
+    <div class="box">
+      <div class="tag" style="margin-bottom:6px;">+ NEW ENTRY</div>
+      <div class="grid-add">
+        <input id="desc" placeholder="Description">
+        <input id="amt" type="number" step="0.01" inputmode="decimal" placeholder="Amount">
         <select id="cat">
-          <option value="salary">Зарплата</option>
-          <option value="food">Продукты</option>
-          <option value="housing">Жильё</option>
-          <option value="transport">Транспорт</option>
-          <option value="cafe">Кафе</option>
-          <option value="other">Другое</option>
-        </select>
-        <button type="button" class="btn-inc" id="addInc">+ Доход</button>
-        <button type="button" class="btn-exp" id="addExp">- Расход</button>
-      </div>
-
-      <div class="filters-grid">
-        <input type="text" id="fSearch" placeholder="Поиск...">
-        <select id="fType">
-          <option value="all">Все типы</option>
-          <option value="income">Доходы</option>
-          <option value="expense">Расходы</option>
-        </select>
-        <select id="fCat">
-          <option value="all">Все кат.</option>
-          <option value="salary">Зарплата</option>
-          <option value="food">Продукты</option>
-          <option value="housing">Жильё</option>
-          <option value="transport">Транспорт</option>
-          <option value="cafe">Кафе</option>
-          <option value="other">Другое</option>
-        </select>
-        <select id="fPeriod">
-          <option value="30">30д</option>
-          <option value="7">7д</option>
-          <option value="90">90д</option>
-          <option value="all">Все</option>
+          <option value="salary">Salary</option>
+          <option value="food">Food</option>
+          <option value="housing">Housing</option>
+          <option value="transport">Transport</option>
+          <option value="cafe">Cafe</option>
+          <option value="other">Other</option>
         </select>
       </div>
-
-      <div class="form-grid" style="grid-template-columns: 1fr auto; margin-top: 6px;">
-        <input type="number" id="delNum" placeholder="№ строки для удаления (например, 1)" min="1">
-        <button type="button" id="btnDel">Удалить №</button>
+      <div class="row">
+        <button class="btn-inc" style="flex:1" onclick="app.add('income')">+ INCOME</button>
+        <button class="btn-exp" style="flex:1" onclick="app.add('expense')">- EXPENSE</button>
+      </div>
+      <div class="grid-flt">
+        <input id="q" placeholder="Filter text..." oninput="app.render()">
+        <select id="fType" onchange="app.render()">
+          <option value="all">Type: ALL</option>
+          <option value="income">INCOME</option>
+          <option value="expense">EXPENSE</option>
+        </select>
+        <select id="fCat" onchange="app.render()">
+          <option value="all">Cat: ALL</option>
+          <option value="salary">Salary</option>
+          <option value="food">Food</option>
+          <option value="housing">Housing</option>
+          <option value="transport">Transport</option>
+          <option value="cafe">Cafe</option>
+          <option value="other">Other</option>
+        </select>
       </div>
     </div>
-  </div>
 
-  <div class="modal" id="adminModal" aria-hidden="true">
-    <div class="modal-card">
-      <div class="topbar" style="margin-bottom:0;">
-        <b>Админка темы и фона</b>
-        <button type="button" id="closeAdmin">Закрыть</button>
-      </div>
-      <div class="actions">
-        <label class="file-btn">Загрузить фон<input type="file" id="bgFileInput" accept="image/*"></label>
-        <button type="button" class="btn-acc" id="autoPaletteBtn">Авто-цвета</button>
-        <button type="button" id="toggleModeBtn">Светлая / Тёмная</button>
-      </div>
-      <div class="color-grid">
-        <label class="color-item">Фон <input type="color" id="cBg"></label>
-        <label class="color-item">Панель <input type="color" id="cSurface"></label>
-        <label class="color-item">Текст <input type="color" id="cText"></label>
-        <label class="color-item">Акцент <input type="color" id="cAccent"></label>
-      </div>
-      <label class="mut" style="font-size:12px;">Затемнение: <span id="overlayVal">0.82</span>
-        <input type="range" id="rOverlay" min="0.2" max="0.95" step="0.02" style="width:100%;">
-      </label>
-      <label class="mut" style="font-size:12px;">Размытие: <span id="blurVal">14px</span>
-        <input type="range" id="rBlur" min="0" max="32" step="1" style="width:100%;">
-      </label>
-      <button type="button" class="btn-acc" id="saveThemeBtn">Сохранить</button>
+    <div class="box">
+      <div class="tag" style="margin-bottom:8px;">+ EXPENSE BARS (ASCII)</div>
+      <div class="ascii-list" id="bars"></div>
+    </div>
+
+    <div class="box">
+      <div class="tag" style="margin-bottom:6px;">+ LEDGER</div>
+      <div id="list"></div>
     </div>
   </div>
-
   <div class="toast" id="toast"></div>
 
   <script>
-    const W = 62;
-    const CATS = {
-      salary: 'Зарплата',
-      food: 'Продукты',
-      housing: 'Жильё',
-      transport: 'Транспорт',
-      cafe: 'Кафе',
-      other: 'Другое'
-    };
-    const DEFAULT_BG = 'https://i.pinimg.com/1200x/09/42/81/0942812567b8bd8717e0c458290d54f8.jpg';
-
-    const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    const pad = (s, n) => (s = String(s)).length >= n ? s.slice(0, n) : s + ' '.repeat(n - s.length);
-    const fmt = (n) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(n) + ' ₽';
-
-    function frameLine(plain, html = esc(plain)) {
-      const inner = W - 4;
-      const diff = Math.max(0, inner - plain.length);
-      return '║ ' + html + ' '.repeat(diff) + ' ║';
-    }
-
-    function sectionBar(title) {
-      const label = ` ${title} `;
-      return '╠═' + label + '═'.repeat(Math.max(0, W - 3 - label.length)) + '╣';
-    }
-
-    class App {
+    const BGS = [
+      'https://i.pinimg.com/1200x/09/42/81/0942812567b8bd8717e0c458290d54f8.jpg',
+      'https://i.pinimg.com/1200x/7a/48/f6/7a48f65fa7a927de9ae62fb30deec888.jpg'
+    ];
+    class AppA {
       constructor() {
-        this.tg = window.Telegram?.WebApp || null;
-        this.key = 'smart_finance_tui_clean_v1';
-        this.visibleRows = [];
-        this.state = {
-          transactions: [],
-          theme: {
-            light: false,
-            bg: '#0c1017',
-            surface: '#121822',
-            text: '#eef3f9',
-            accent: '#3b82f6',
-            overlay: 0.82,
-            blur: 14,
-            bgUrl: DEFAULT_BG
-          }
-        };
-        if (this.tg) { this.tg.ready(); this.tg.expand(); }
-        this.bind();
+        this.tg = window.Telegram?.WebApp;
+        this.period = 'all';
+        this.data = { transactions: [], light: false, bg: BGS[0] };
+        this.tg?.ready(); this.tg?.expand();
         this.load();
       }
-
       load() {
         try {
-          const raw = JSON.parse(localStorage.getItem(this.key) || 'null');
-          if (raw?.transactions) this.state = { ...this.state, ...raw, theme: { ...this.state.theme, ...(raw.theme || {}) } };
+          const s = JSON.parse(localStorage.getItem('sf_var_a') || 'null');
+          if (s?.transactions) this.data = s;
         } catch (_) {}
-
         if (this.tg?.CloudStorage) {
-          this.tg.CloudStorage.getItem('smart_finance_tui_clean', (err, val) => {
-            if (!err && val) {
-              try {
-                const parsed = JSON.parse(val);
-                if (Array.isArray(parsed.transactions)) this.state = { ...this.state, ...parsed, theme: { ...this.state.theme, ...(parsed.theme || {}) } };
-              } catch (_) {}
+          this.tg.CloudStorage.getItem('sf_var_a', (e, v) => {
+            if (!e && v) {
+              try { const p = JSON.parse(v); if (Array.isArray(p.transactions)) this.data = p; } catch (_) {}
             }
-            this.applyTheme();
-            this.render();
+            this.apply(); this.render();
           });
-        } else {
-          this.applyTheme();
-          this.render();
-        }
+        } else { this.apply(); this.render(); }
       }
-
       save() {
-        const json = JSON.stringify(this.state);
-        localStorage.setItem(this.key, json);
-        if (this.tg?.CloudStorage) this.tg.CloudStorage.setItem('smart_finance_tui_clean', json, () => {});
+        const raw = JSON.stringify(this.data);
+        localStorage.setItem('sf_var_a', raw);
+        this.tg?.CloudStorage?.setItem('sf_var_a', raw, () => {});
       }
-
-      applyTheme() {
-        const t = this.state.theme;
-        document.body.classList.toggle('light-theme', Boolean(t.light));
-        const r = document.documentElement.style;
-        r.setProperty('--bg', t.bg);
-        r.setProperty('--surface', t.surface);
-        r.setProperty('--text', t.text);
-        r.setProperty('--accent', t.accent);
-        r.setProperty('--overlay', String(t.overlay));
-        r.setProperty('--blur', `${t.blur}px`);
-        document.getElementById('bgPhoto').style.backgroundImage = t.bgUrl ? `url("${t.bgUrl}")` : 'none';
-
-        document.getElementById('cBg').value = t.bg;
-        document.getElementById('cSurface').value = t.surface;
-        document.getElementById('cText').value = t.text;
-        document.getElementById('cAccent').value = t.accent;
-        document.getElementById('rOverlay').value = t.overlay;
-        document.getElementById('rBlur').value = t.blur;
-        document.getElementById('overlayVal').textContent = Number(t.overlay).toFixed(2);
-        document.getElementById('blurVal').textContent = `${t.blur}px`;
+      apply() {
+        document.body.classList.toggle('light', !!this.data.light);
+        if (this.data.bg) document.body.style.backgroundImage = `url('${this.data.bg}')`;
       }
-
-      autoPalette(url) {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => {
-          try {
-            const c = document.createElement('canvas');
-            c.width = 24; c.height = 24;
-            const ctx = c.getContext('2d');
-            ctx.drawImage(img, 0, 0, 24, 24);
-            const d = ctx.getImageData(0, 0, 24, 24).data;
-            let r = 0, g = 0, b = 0, n = 0, best = [59, 130, 246], maxSat = -1;
-            for (let i = 0; i < d.length; i += 4) {
-              const pr = d[i], pg = d[i + 1], pb = d[i + 2];
-              r += pr; g += pg; b += pb; n++;
-              const mx = Math.max(pr, pg, pb), mn = Math.min(pr, pg, pb);
-              const sat = mx === 0 ? 0 : (mx - mn) / mx;
-              if (sat > maxSat && mx > 80) { maxSat = sat; best = [pr, pg, pb]; }
-            }
-            const hex = (x) => '#' + x.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
-            const avg = [r / n, g / n, b / n];
-            const dark = (0.2126 * avg[0] + 0.7152 * avg[1] + 0.0722 * avg[2]) / 255 < 0.45;
-            this.state.theme.light = !dark;
-            this.state.theme.bg = dark ? hex(avg.map((v) => v * 0.16)) : '#e9eef5';
-            this.state.theme.surface = dark ? hex(avg.map((v) => v * 0.28 + 14)) : '#ffffff';
-            this.state.theme.text = dark ? '#eef3f9' : '#0f172a';
-            this.state.theme.accent = hex(best);
-            this.applyTheme();
-            this.save();
-            this.toast('Цвета подобраны');
-          } catch (_) {
-            this.toast('CORS не дал прочитать фон');
-          }
-        };
-        img.src = url;
+      toggleTheme() { this.data.light = !this.data.light; this.apply(); this.save(); }
+      changeBg() {
+        const i = BGS.indexOf(this.data.bg);
+        this.data.bg = BGS[(i + 1) % BGS.length];
+        this.apply(); this.save(); this.toast('BG updated');
       }
-
-      filtered() {
-        const q = document.getElementById('fSearch').value.trim().toLowerCase();
-        const type = document.getElementById('fType').value;
-        const cat = document.getElementById('fCat').value;
-        const period = document.getElementById('fPeriod').value;
-        const now = Date.now();
-        return this.state.transactions.filter((t) => {
-          if (type !== 'all' && t.type !== type) return false;
-          if (cat !== 'all' && t.cat !== cat) return false;
-          if (q && !t.desc.toLowerCase().includes(q)) return false;
-          if (period !== 'all' && (now - new Date(t.date).getTime()) / 86400000 > Number(period)) return false;
-          return true;
-        });
+      setPeriod(p) {
+        this.period = p;
+        ['all','month','week'].forEach(k => document.getElementById('p-'+k).classList.toggle('active', k===p));
+        this.render();
       }
-
-      render() {
-        const rows = this.filtered();
-        this.visibleRows = rows.slice(0, 12);
-
-        let inc = 0, exp = 0;
-        rows.forEach((t) => (t.type === 'income' ? inc += t.amt : exp += t.amt));
-        const bal = inc - exp;
-
-        const uid = String(this.tg?.initDataUnsafe?.user?.id || 'PREVIEW').slice(0, 12);
-        const lines = ['╔' + '═'.repeat(W - 2) + '╗'];
-
-        const topPlain = `SMART FINANCE TUI  |  USER:${uid}`;
-        lines.push(frameLine(topPlain, `<span class="acc">SMART FINANCE TUI</span>  |  <span class="mut">USER:${esc(uid)}</span>`));
-
-        const bStr = `БАЛАНС: ${bal >= 0 ? '+' : ''}${fmt(bal)}`;
-        const iStr = `ДОХОДЫ: +${fmt(inc)}`;
-        const eStr = `РАСХОДЫ: -${fmt(exp)}`;
-        const kpiPlain = `${pad(bStr, 19)} ${pad(iStr, 19)} ${pad(eStr, 18)}`;
-        const kpiHtml = `${esc(pad(bStr, 19))} <span class="inc">${esc(pad(iStr, 19))}</span> <span class="exp">${esc(pad(eStr, 18))}</span>`;
-        lines.push(frameLine(kpiPlain, kpiHtml));
-
-        lines.push(sectionBar('ДИНАМИКА ПО ДНЯМ (█ ДОХ  ░ РАСХ  ▓ ОБА)'));
-        const daysMap = {};
-        rows.forEach((t) => {
-          const d = t.date.slice(5, 10);
-          if (!daysMap[d]) daysMap[d] = { inc: 0, exp: 0 };
-          if (t.type === 'income') daysMap[d].inc += t.amt; else daysMap[d].exp += t.amt;
-        });
-        const days = Object.keys(daysMap).sort().slice(-8);
-
-        if (!days.length) {
-          lines.push(frameLine('нет данных за период', '<span class="mut">нет данных за период</span>'));
-        } else {
-          const maxV = Math.max(1, ...days.map((d) => Math.max(daysMap[d].inc, daysMap[d].exp)));
-          const h = 5;
-          for (let r = h; r >= 1; r--) {
-            const th = (r / h) * maxV;
-            const y = r === h ? pad(fmt(maxV), 8) : r === 1 ? pad('0 ₽', 8) : '        ';
-            let p = `${y} │ `;
-            let htm = `<span class="mut">${esc(y)} │ </span>`;
-            for (const d of days) {
-              const { inc: iV, exp: eV } = daysMap[d];
-              const iOn = iV >= th, eOn = eV >= th;
-              const ch = iOn && eOn ? '▓' : iOn ? '█' : eOn ? '░' : '·';
-              const cls = iOn && eOn ? 'acc' : iOn ? 'inc' : eOn ? 'exp' : 'mut';
-              p += `${ch}    `;
-              htm += `<span class="${cls}">${ch}</span>    `;
-            }
-            lines.push(frameLine(p, htm));
-          }
-          const ax = '         └' + '─'.repeat(days.length * 5);
-          const dl = '          ' + days.map((d) => pad(d.replace('-', '.'), 5)).join('');
-          lines.push(frameLine(ax, `<span class="mut">${esc(ax)}</span>`));
-          lines.push(frameLine(dl, `<span class="mut">${esc(dl)}</span>`));
-        }
-
-        lines.push(sectionBar('СТРУКТУРА РАСХОДОВ'));
-        const expRows = rows.filter((t) => t.type === 'expense');
-        const expTotal = expRows.reduce((a, t) => a + t.amt, 0);
-        if (!expTotal) {
-          lines.push(frameLine('расходов нет', '<span class="mut">расходов нет</span>'));
-        } else {
-          const catMap = {};
-          expRows.forEach((t) => { catMap[t.cat] = (catMap[t.cat] || 0) + t.amt; });
-          const barW = 14;
-          Object.entries(catMap).sort((a, b) => b[1] - a[1]).forEach(([c, v]) => {
-            const pct = Math.round((v / expTotal) * 100);
-            const fill = Math.max(1, Math.round((v / expTotal) * barW));
-            const lbl = pad(CATS[c] || c, 9);
-            const bar = '█'.repeat(fill) + '░'.repeat(barW - fill);
-            const p = `${lbl} │${bar}│ ${String(pct).padStart(2, ' ')}% ${fmt(v)}`;
-            const htm = `${esc(lbl)} │<span class="exp">${'█'.repeat(fill)}</span><span class="mut">${'░'.repeat(barW - fill)}</span>│ ${String(pct).padStart(2, ' ')}% ${esc(fmt(v))}`;
-            lines.push(frameLine(p, htm));
-          });
-        }
-
-        lines.push(sectionBar('ИСТОРИЯ'));
-        if (!this.visibleRows.length) {
-          lines.push(frameLine('записей нет', '<span class="mut">записей нет</span>'));
-        } else {
-          this.visibleRows.forEach((t, i) => {
-            const num = pad(i + 1, 2);
-            const dt = new Date(t.date).toLocaleDateString('ru-RU').slice(0, 5);
-            const desc = pad(t.desc, 20);
-            const amtS = `${t.type === 'income' ? '+' : '-'}${fmt(t.amt)}`;
-            const p = `${num} ${dt} ${desc} ${pad(amtS, 12)}`;
-            const htm = `<span class="mut">${esc(num)}</span> ${esc(dt)} ${esc(desc)} <span class="${t.type === 'income' ? 'inc' : 'exp'}">${esc(pad(amtS, 12))}</span>`;
-            lines.push(frameLine(p, htm));
-          });
-        }
-
-        lines.push('╚' + '═'.repeat(W - 2) + '╝');
-        document.getElementById('tuiScreen').innerHTML = lines.join('\n');
-      }
-
-      seedDemo() {
-        const now = Date.now(), day = 86400000;
-        this.state.transactions = [
-          { id: 1, type: 'income', cat: 'salary', desc: 'Зарплата', amt: 120000, date: new Date(now - day * 1).toISOString() },
-          { id: 2, type: 'expense', cat: 'housing', desc: 'Аренда квартиры', amt: 42000, date: new Date(now - day * 2).toISOString() },
-          { id: 3, type: 'expense', cat: 'food', desc: 'Продукты', amt: 14500, date: new Date(now - day * 4).toISOString() },
-          { id: 4, type: 'expense', cat: 'cafe', desc: 'Кафе', amt: 6200, date: new Date(now - day * 6).toISOString() },
-          { id: 5, type: 'expense', cat: 'transport', desc: 'Транспорт', amt: 8800, date: new Date(now - day * 9).toISOString() }
+      demo() {
+        const now = Date.now(), d = 86400000;
+        this.data.transactions = [
+          { id: 1, type: 'income', cat: 'salary', desc: 'Salary', amt: 120000, date: new Date(now-d).toISOString() },
+          { id: 2, type: 'expense', cat: 'housing', desc: 'Rent', amt: 42000, date: new Date(now-d*2).toISOString() },
+          { id: 3, type: 'expense', cat: 'food', desc: 'Groceries', amt: 14500, date: new Date(now-d*3).toISOString() },
+          { id: 4, type: 'expense', cat: 'cafe', desc: 'Dinner', amt: 6200, date: new Date(now-d*4).toISOString() }
         ];
-        this.save(); this.render(); this.toast('Демо загружено');
+        this.save(); this.render(); this.toast('Demo loaded');
       }
-
       add(type) {
         const desc = document.getElementById('desc').value.trim();
-        const amt = Number(document.getElementById('amt').value);
+        const amt = parseFloat(document.getElementById('amt').value);
         const cat = document.getElementById('cat').value;
-        if (!desc || !Number.isFinite(amt) || amt <= 0) return this.toast('Введите описание и сумму');
-        this.state.transactions.unshift({ id: Date.now() + Math.random(), type, desc, amt, cat, date: new Date().toISOString() });
+        if (!desc || !Number.isFinite(amt) || amt <= 0) return this.toast('Invalid input');
+        this.data.transactions.unshift({ id: Date.now(), type, desc, amt, cat, date: new Date().toISOString() });
         document.getElementById('desc').value = '';
         document.getElementById('amt').value = '';
-        this.save(); this.render(); this.toast('Записано');
+        this.save(); this.render(); this.toast('Saved');
       }
-
-      bind() {
-        document.getElementById('btnDemo').onclick = () => this.seedDemo();
-        document.getElementById('addInc').onclick = () => this.add('income');
-        document.getElementById('addExp').onclick = () => this.add('expense');
-        document.getElementById('btnDel').onclick = () => {
-          const idx = Number(document.getElementById('delNum').value) - 1;
-          const target = this.visibleRows[idx];
-          if (!target) return this.toast('Нет такой строки');
-          this.state.transactions = this.state.transactions.filter((x) => x.id !== target.id);
-          document.getElementById('delNum').value = '';
-          this.save(); this.render(); this.toast('Удалено');
+      del(id) {
+        this.data.transactions = this.data.transactions.filter(t => t.id !== id);
+        this.save(); this.render();
+      }
+      exportJson() {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(this.data, null, 2)], { type: 'application/json' }));
+        a.download = 'finance-var-a.json'; a.click();
+      }
+      importJson(e) {
+        const f = e.target.files?.[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const p = JSON.parse(r.result);
+            if (!Array.isArray(p.transactions)) throw 0;
+            this.data = { ...this.data, ...p };
+            this.apply(); this.save(); this.render(); this.toast('Imported');
+          } catch (_) { this.toast('Bad JSON'); }
         };
-        ['fSearch', 'fType', 'fCat', 'fPeriod'].forEach((id) => {
-          document.getElementById(id).addEventListener('input', () => this.render());
-          document.getElementById(id).addEventListener('change', () => this.render());
+        r.readAsText(f);
+      }
+      toast(m) {
+        const el = document.getElementById('toast');
+        el.textContent = m; el.classList.add('show');
+        clearTimeout(this._t); this._t = setTimeout(() => el.classList.remove('show'), 1800);
+      }
+      render() {
+        const q = document.getElementById('q').value.trim().toLowerCase();
+        const fType = document.getElementById('fType').value;
+        const fCat = document.getElementById('fCat').value;
+        const now = Date.now();
+        const rows = this.data.transactions.filter(t => {
+          if (fType !== 'all' && t.type !== fType) return false;
+          if (fCat !== 'all' && t.cat !== fCat) return false;
+          if (q && !t.desc.toLowerCase().includes(q)) return false;
+          if (this.period !== 'all') {
+            const days = (now - new Date(t.date).getTime()) / 86400000;
+            if (this.period === 'week' && days > 7) return false;
+            if (this.period === 'month' && days > 30) return false;
+          }
+          return true;
         });
 
-        document.getElementById('btnExport').onclick = () => {
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(new Blob([JSON.stringify(this.state, null, 2)], { type: 'application/json' }));
-          a.download = 'finance.json'; a.click();
-        };
-        document.getElementById('btnCsv').onclick = () => {
-          const lines = ['date,type,cat,desc,amt', ...this.state.transactions.map((t) => `${t.date},${t.type},${t.cat},"${String(t.desc).replace(/"/g, '""')}",${t.amt}`)];
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
-          a.download = 'finance.csv'; a.click();
-        };
-        document.getElementById('importInput').onchange = async (e) => {
-          const f = e.target.files?.[0]; if (!f) return;
-          try {
-            const p = JSON.parse(await f.text());
-            if (!Array.isArray(p.transactions)) throw new Error();
-            this.state.transactions = p.transactions;
-            this.save(); this.render(); this.toast('Импортировано');
-          } catch (_) { this.toast('Ошибка JSON'); }
-          e.target.value = '';
-        };
+        let inc = 0, exp = 0;
+        const cats = {};
+        rows.forEach(t => {
+          if (t.type === 'income') inc += t.amt;
+          else { exp += t.amt; cats[t.cat] = (cats[t.cat] || 0) + t.amt; }
+        });
+        document.getElementById('bal').textContent = (inc - exp).toLocaleString() + ' ₽';
+        document.getElementById('inc').textContent = '+' + inc.toLocaleString() + ' ₽';
+        document.getElementById('exp').textContent = '-' + exp.toLocaleString() + ' ₽';
 
-        const modal = document.getElementById('adminModal');
-        document.getElementById('btnAdmin').onclick = () => modal.classList.add('open');
-        document.getElementById('closeAdmin').onclick = () => modal.classList.remove('open');
-        document.getElementById('bgFileInput').onchange = (e) => {
-          const f = e.target.files?.[0]; if (!f) return;
-          const r = new FileReader();
-          r.onload = () => { this.state.theme.bgUrl = String(r.result); this.applyTheme(); this.autoPalette(this.state.theme.bgUrl); };
-          r.readAsDataURL(f);
-        };
-        document.getElementById('autoPaletteBtn').onclick = () => this.autoPalette(this.state.theme.bgUrl);
-        document.getElementById('toggleModeBtn').onclick = () => {
-          this.state.theme.light = !this.state.theme.light;
-          this.state.theme.bg = this.state.theme.light ? '#e9eef5' : '#0c1017';
-          this.state.theme.surface = this.state.theme.light ? '#ffffff' : '#121822';
-          this.state.theme.text = this.state.theme.light ? '#0f172a' : '#eef3f9';
-          this.applyTheme();
-        };
-        document.getElementById('rOverlay').oninput = (e) => { this.state.theme.overlay = Number(e.target.value); this.applyTheme(); };
-        document.getElementById('rBlur').oninput = (e) => { this.state.theme.blur = Number(e.target.value); this.applyTheme(); };
-        document.getElementById('saveThemeBtn').onclick = () => {
-          this.state.theme.bg = document.getElementById('cBg').value;
-          this.state.theme.surface = document.getElementById('cSurface').value;
-          this.state.theme.text = document.getElementById('cText').value;
-          this.state.theme.accent = document.getElementById('cAccent').value;
-          this.applyTheme(); this.save(); modal.classList.remove('open'); this.toast('Сохранено');
-        };
-      }
-
-      toast(msg) {
-        const el = document.getElementById('toast');
-        el.textContent = msg; el.classList.add('show');
-        clearTimeout(this._t);
-        this._t = setTimeout(() => el.classList.remove('show'), 1800);
-      }
-    }
-
-    new App();
-  </script>
-</body>
-</html>
+        const barsEl = document.getElementById('bars');
+        barsEl.replace
