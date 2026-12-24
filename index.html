@@ -3,28 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Smart Finance — Variant A (CSS + ASCII)</title>
+  <title>Smart Finance — Variant B (Canvas TUI)</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --bg: #0b0f16;
-      --panel: rgba(18, 24, 34, 0.88);
-      --panel-2: rgba(25, 34, 48, 0.92);
+      --panel: rgba(16, 22, 32, 0.9);
       --line: #2b3a50;
       --text: #e6edf5;
-      --muted: #8b9bb0;
-      --accent: #40a7e3;
-      --inc: #34c759;
-      --exp: #ff453a;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-    }
-    body.light {
-      --bg: #eef2f7;
-      --panel: rgba(255, 255, 255, 0.9);
-      --panel-2: rgba(241, 245, 249, 0.95);
-      --line: #cbd5e1;
-      --text: #0f172a;
-      --muted: #475569;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -35,75 +22,40 @@
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
-      padding: 14px;
+      padding: 12px;
       display: flex;
       justify-content: center;
     }
     .wrap { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 10px; }
-    .box {
+    .panel {
       background: var(--panel);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--line);
       border-radius: 6px;
-      padding: 12px;
+      padding: 10px;
     }
-    .hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .title { font-size: 14px; font-weight: 700; letter-spacing: 0.04em; }
-    .tag { font-size: 11px; color: var(--muted); }
+    canvas { width: 100%; height: auto; display: block; border-radius: 4px; }
     .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    button, input, select, label.btn {
+    .grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 6px; }
+    @media (max-width: 480px) { .grid { grid-template-columns: 1fr; } }
+    input, select, button, label.btn {
       font-family: var(--mono);
       font-size: 12px;
       color: var(--text);
-      background: var(--panel-2);
+      background: rgba(25, 34, 48, 0.95);
       border: 1px solid var(--line);
       border-radius: 4px;
       padding: 8px 10px;
       cursor: pointer;
     }
-    input, select { width: 100%; cursor: text; }
-    select { cursor: pointer; }
+    input { width: 100%; cursor: text; }
+    select { width: 100%; }
     label.btn input { display: none; }
-    .btn-inc { border-color: rgba(52,199,89,0.5); color: var(--inc); font-weight: 700; }
-    .btn-exp { border-color: rgba(255,69,58,0.5); color: var(--exp); font-weight: 700; }
-    .btn-acc { border-color: var(--accent); color: var(--accent); font-weight: 700; }
-    .active { background: var(--accent); color: #fff; border-color: var(--accent); }
-
-    .kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .kpi > div { border: 1px solid var(--line); border-radius: 4px; padding: 8px; background: var(--panel-2); }
-    .kpi .k { font-size: 10px; color: var(--muted); }
-    .kpi .v { font-size: 15px; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; }
-    .inc { color: var(--inc); }
-    .exp { color: var(--exp); }
-
-    .grid-add { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 6px; }
-    .grid-flt { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 6px; margin-top: 6px; }
-    @media (max-width: 480px) {
-      .kpi { grid-template-columns: 1fr; }
-      .grid-add, .grid-flt { grid-template-columns: 1fr; }
-    }
-
-    .ascii-list { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
-    .bar-row { display: grid; grid-template-columns: 92px 1fr 78px; gap: 8px; align-items: center; }
-    .bar-track { overflow: hidden; white-space: nowrap; color: var(--accent); letter-spacing: 0; }
-    .bar-track span.empty { color: var(--line); }
-
-    .tx-item {
-      display: grid;
-      grid-template-columns: 52px 1fr auto auto;
-      gap: 8px;
-      align-items: center;
-      padding: 6px 0;
-      border-bottom: 1px dashed var(--line);
-      font-size: 12px;
-    }
-    .tx-item:last-child { border-bottom: none; }
-    .tx-desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .tx-del { padding: 3px 7px; font-size: 11px; color: var(--muted); }
-
+    .inc { color: #34c759; font-weight: 700; }
+    .exp { color: #ff453a; font-weight: 700; }
     .toast {
-      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
       background: #0f172a; color: #fff; border: 1px solid var(--line);
       padding: 8px 14px; border-radius: 4px; font-size: 12px;
       opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 99;
@@ -113,36 +65,19 @@
 </head>
 <body>
   <div class="wrap">
-    <div class="box">
-      <div class="hdr">
-        <div>
-          <div class="title">[SMART FINANCE // VAR A]</div>
-          <div class="tag" id="status">MODE: CSS-ASCII</div>
-        </div>
-        <div class="row" style="margin-top:0;">
-          <button onclick="app.demo()">DEMO</button>
-          <button onclick="app.exportJson()">JSON</button>
-          <label class="btn">IMP<input type="file" accept="application/json" onchange="app.importJson(event)"></label>
-          <button onclick="app.changeBg()">BG</button>
-          <button onclick="app.toggleTheme()">THM</button>
-        </div>
-      </div>
+    <div class="panel">
+      <canvas id="tui" width="1080" height="860"></canvas>
       <div class="row">
-        <button class="active" id="p-all" onclick="app.setPeriod('all')">ALL</button>
-        <button id="p-month" onclick="app.setPeriod('month')">30D</button>
-        <button id="p-week" onclick="app.setPeriod('week')">7D</button>
+        <button onclick="app.demo()">DEMO</button>
+        <button onclick="app.exportJson()">JSON</button>
+        <label class="btn">IMP<input type="file" accept="application/json" onchange="app.importJson(event)"></label>
+        <button onclick="app.changeBg()">BG</button>
+        <button onclick="app.undoLast()">UNDO LAST</button>
       </div>
     </div>
 
-    <div class="box kpi">
-      <div><div class="k">BALANCE</div><div class="v" id="bal">0 ₽</div></div>
-      <div><div class="k">INCOME</div><div class="v inc" id="inc">0 ₽</div></div>
-      <div><div class="k">EXPENSE</div><div class="v exp" id="exp">0 ₽</div></div>
-    </div>
-
-    <div class="box">
-      <div class="tag" style="margin-bottom:6px;">+ NEW ENTRY</div>
-      <div class="grid-add">
+    <div class="panel">
+      <div class="grid">
         <input id="desc" placeholder="Description">
         <input id="amt" type="number" step="0.01" inputmode="decimal" placeholder="Amount">
         <select id="cat">
@@ -155,36 +90,9 @@
         </select>
       </div>
       <div class="row">
-        <button class="btn-inc" style="flex:1" onclick="app.add('income')">+ INCOME</button>
-        <button class="btn-exp" style="flex:1" onclick="app.add('expense')">- EXPENSE</button>
+        <button class="inc" style="flex:1" onclick="app.add('income')">+ INCOME</button>
+        <button class="exp" style="flex:1" onclick="app.add('expense')">- EXPENSE</button>
       </div>
-      <div class="grid-flt">
-        <input id="q" placeholder="Filter text..." oninput="app.render()">
-        <select id="fType" onchange="app.render()">
-          <option value="all">Type: ALL</option>
-          <option value="income">INCOME</option>
-          <option value="expense">EXPENSE</option>
-        </select>
-        <select id="fCat" onchange="app.render()">
-          <option value="all">Cat: ALL</option>
-          <option value="salary">Salary</option>
-          <option value="food">Food</option>
-          <option value="housing">Housing</option>
-          <option value="transport">Transport</option>
-          <option value="cafe">Cafe</option>
-          <option value="other">Other</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="box">
-      <div class="tag" style="margin-bottom:8px;">+ EXPENSE BARS (ASCII)</div>
-      <div class="ascii-list" id="bars"></div>
-    </div>
-
-    <div class="box">
-      <div class="tag" style="margin-bottom:6px;">+ LEDGER</div>
-      <div id="list"></div>
     </div>
   </div>
   <div class="toast" id="toast"></div>
@@ -194,47 +102,39 @@
       'https://i.pinimg.com/1200x/09/42/81/0942812567b8bd8717e0c458290d54f8.jpg',
       'https://i.pinimg.com/1200x/7a/48/f6/7a48f65fa7a927de9ae62fb30deec888.jpg'
     ];
-    class AppA {
+    class AppB {
       constructor() {
         this.tg = window.Telegram?.WebApp;
-        this.period = 'all';
-        this.data = { transactions: [], light: false, bg: BGS[0] };
+        this.canvas = document.getElementById('tui');
+        this.ctx = this.canvas.getContext('2d');
+        this.data = { transactions: [], bg: BGS[0] };
         this.tg?.ready(); this.tg?.expand();
         this.load();
       }
       load() {
         try {
-          const s = JSON.parse(localStorage.getItem('sf_var_a') || 'null');
+          const s = JSON.parse(localStorage.getItem('sf_var_b') || 'null');
           if (s?.transactions) this.data = s;
         } catch (_) {}
         if (this.tg?.CloudStorage) {
-          this.tg.CloudStorage.getItem('sf_var_a', (e, v) => {
+          this.tg.CloudStorage.getItem('sf_var_b', (e, v) => {
             if (!e && v) {
               try { const p = JSON.parse(v); if (Array.isArray(p.transactions)) this.data = p; } catch (_) {}
             }
-            this.apply(); this.render();
+            this.applyBg(); this.draw();
           });
-        } else { this.apply(); this.render(); }
+        } else { this.applyBg(); this.draw(); }
       }
       save() {
         const raw = JSON.stringify(this.data);
-        localStorage.setItem('sf_var_a', raw);
-        this.tg?.CloudStorage?.setItem('sf_var_a', raw, () => {});
+        localStorage.setItem('sf_var_b', raw);
+        this.tg?.CloudStorage?.setItem('sf_var_b', raw, () => {});
       }
-      apply() {
-        document.body.classList.toggle('light', !!this.data.light);
-        if (this.data.bg) document.body.style.backgroundImage = `url('${this.data.bg}')`;
-      }
-      toggleTheme() { this.data.light = !this.data.light; this.apply(); this.save(); }
+      applyBg() { if (this.data.bg) document.body.style.backgroundImage = `url('${this.data.bg}')`; }
       changeBg() {
         const i = BGS.indexOf(this.data.bg);
         this.data.bg = BGS[(i + 1) % BGS.length];
-        this.apply(); this.save(); this.toast('BG updated');
-      }
-      setPeriod(p) {
-        this.period = p;
-        ['all','month','week'].forEach(k => document.getElementById('p-'+k).classList.toggle('active', k===p));
-        this.render();
+        this.applyBg(); this.save(); this.toast('BG updated');
       }
       demo() {
         const now = Date.now(), d = 86400000;
@@ -244,7 +144,7 @@
           { id: 3, type: 'expense', cat: 'food', desc: 'Groceries', amt: 14500, date: new Date(now-d*3).toISOString() },
           { id: 4, type: 'expense', cat: 'cafe', desc: 'Dinner', amt: 6200, date: new Date(now-d*4).toISOString() }
         ];
-        this.save(); this.render(); this.toast('Demo loaded');
+        this.save(); this.draw(); this.toast('Demo loaded');
       }
       add(type) {
         const desc = document.getElementById('desc').value.trim();
@@ -254,16 +154,17 @@
         this.data.transactions.unshift({ id: Date.now(), type, desc, amt, cat, date: new Date().toISOString() });
         document.getElementById('desc').value = '';
         document.getElementById('amt').value = '';
-        this.save(); this.render(); this.toast('Saved');
+        this.save(); this.draw(); this.toast('Saved');
       }
-      del(id) {
-        this.data.transactions = this.data.transactions.filter(t => t.id !== id);
-        this.save(); this.render();
+      undoLast() {
+        if (!this.data.transactions.length) return;
+        this.data.transactions.shift();
+        this.save(); this.draw(); this.toast('Removed latest');
       }
       exportJson() {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([JSON.stringify(this.data, null, 2)], { type: 'application/json' }));
-        a.download = 'finance-var-a.json'; a.click();
+        a.download = 'finance-var-b.json'; a.click();
       }
       importJson(e) {
         const f = e.target.files?.[0]; if (!f) return;
@@ -273,7 +174,7 @@
             const p = JSON.parse(r.result);
             if (!Array.isArray(p.transactions)) throw 0;
             this.data = { ...this.data, ...p };
-            this.apply(); this.save(); this.render(); this.toast('Imported');
+            this.applyBg(); this.save(); this.draw(); this.toast('Imported');
           } catch (_) { this.toast('Bad JSON'); }
         };
         r.readAsText(f);
@@ -283,32 +184,89 @@
         el.textContent = m; el.classList.add('show');
         clearTimeout(this._t); this._t = setTimeout(() => el.classList.remove('show'), 1800);
       }
-      render() {
-        const q = document.getElementById('q').value.trim().toLowerCase();
-        const fType = document.getElementById('fType').value;
-        const fCat = document.getElementById('fCat').value;
-        const now = Date.now();
-        const rows = this.data.transactions.filter(t => {
-          if (fType !== 'all' && t.type !== fType) return false;
-          if (fCat !== 'all' && t.cat !== fCat) return false;
-          if (q && !t.desc.toLowerCase().includes(q)) return false;
-          if (this.period !== 'all') {
-            const days = (now - new Date(t.date).getTime()) / 86400000;
-            if (this.period === 'week' && days > 7) return false;
-            if (this.period === 'month' && days > 30) return false;
-          }
-          return true;
-        });
+      box(x, y, w, h, title) {
+        const ctx = this.ctx;
+        ctx.strokeStyle = '#334661';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, w, h);
+        if (title) {
+          ctx.fillStyle = '#0e141e';
+          ctx.fillRect(x + 18, y - 12, ctx.measureText(title).width + 16, 24);
+          ctx.fillStyle = '#40a7e3';
+          ctx.fillText(title, x + 26, y + 6);
+        }
+      }
+      draw() {
+        const ctx = this.ctx, W = this.canvas.width, H = this.canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#0d131c';
+        ctx.fillRect(0, 0, W, H);
+        ctx.font = 'bold 22px ui-monospace, Menlo, Consolas, monospace';
 
         let inc = 0, exp = 0;
-        const cats = {};
-        rows.forEach(t => {
-          if (t.type === 'income') inc += t.amt;
-          else { exp += t.amt; cats[t.cat] = (cats[t.cat] || 0) + t.amt; }
+        const cats = {}, days = {};
+        this.data.transactions.forEach(t => {
+          const d = t.date.slice(5, 10);
+          days[d] = days[d] || { inc: 0, exp: 0 };
+          if (t.type === 'income') { inc += t.amt; days[d].inc += t.amt; }
+          else { exp += t.amt; days[d].exp += t.amt; cats[t.cat] = (cats[t.cat] || 0) + t.amt; }
         });
-        document.getElementById('bal').textContent = (inc - exp).toLocaleString() + ' ₽';
-        document.getElementById('inc').textContent = '+' + inc.toLocaleString() + ' ₽';
-        document.getElementById('exp').textContent = '-' + exp.toLocaleString() + ' ₽';
+        const bal = inc - exp;
 
-        const barsEl = document.getElementById('bars');
-        barsEl.replace
+        this.box(24, 30, W - 48, 120, ' SMART FINANCE // CANVAS TUI ');
+        const cols = (W - 96) / 3;
+        const kpis = [
+          ['BALANCE', (bal >= 0 ? '+' : '') + bal.toLocaleString() + ' ₽', '#e6edf5'],
+          ['INCOME', '+' + inc.toLocaleString() + ' ₽', '#34c759'],
+          ['EXPENSE', '-' + exp.toLocaleString() + ' ₽', '#ff453a']
+        ];
+        kpis.forEach(([k, v, c], i) => {
+          const kx = 48 + i * cols;
+          ctx.fillStyle = '#8b9bb0'; ctx.font = '16px ui-monospace, Menlo, monospace';
+          ctx.fillText(k, kx, 75);
+          ctx.fillStyle = c; ctx.font = 'bold 28px ui-monospace, Menlo, monospace';
+          ctx.fillText(v, kx, 118);
+        });
+
+        this.box(24, 175, W - 48, 250, ' CASHFLOW (DAYS) ');
+        const dKeys = Object.keys(days).sort().slice(-7);
+        if (!dKeys.length) {
+          ctx.fillStyle = '#8b9bb0'; ctx.font = '20px ui-monospace, Menlo, monospace';
+          ctx.fillText('-- NO DATA --', 64, 305);
+        } else {
+          const maxV = Math.max(1, ...dKeys.map(k => Math.max(days[k].inc, days[k].exp)));
+          const baseY = 375, maxH = 140, step = (W - 140) / dKeys.length;
+          dKeys.forEach((k, i) => {
+            const x = 80 + i * step;
+            const ih = (days[k].inc / maxV) * maxH;
+            const eh = (days[k].exp / maxV) * maxH;
+            ctx.fillStyle = '#34c759'; ctx.fillRect(x, baseY - ih, 22, ih);
+            ctx.fillStyle = '#ff453a'; ctx.fillRect(x + 26, baseY - eh, 22, eh);
+            ctx.fillStyle = '#8b9bb0'; ctx.font = '16px ui-monospace, Menlo, monospace';
+            ctx.fillText(k, x, 405);
+          });
+        }
+
+        this.box(24, 448, W - 48, 388, ' LEDGER (LATEST 10) ');
+        ctx.font = '20px ui-monospace, Menlo, monospace';
+        const rows = this.data.transactions.slice(0, 10);
+        if (!rows.length) {
+          ctx.fillStyle = '#8b9bb0'; ctx.fillText('-- EMPTY --', 56, 505);
+        } else {
+          rows.forEach((t, i) => {
+            const y = 502 + i * 32;
+            const dt = t.date.slice(5, 10);
+            ctx.fillStyle = '#8b9bb0'; ctx.fillText(`${String(i+1).padStart(2,'0')} ${dt}`, 48, y);
+            ctx.fillStyle = '#e6edf5'; ctx.fillText(t.desc.slice(0, 26), 195, y);
+            ctx.fillStyle = t.type === 'income' ? '#34c759' : '#ff453a';
+            const val = `${t.type==='income'?'+':'-'}${t.amt.toLocaleString()} ₽`;
+            ctx.fillText(val, W - 210, y);
+          });
+        }
+      }
+    }
+    const app = new AppB();
+    app.draw();
+  </script>
+</body>
+</html>
