@@ -9,16 +9,16 @@
     :root {
       --bg: #0c1017;
       --surface: #131923;
-      --surface-2: #1a2331;
+      --surface-2: #192230;
       --border: #2a374b;
       --text: #eef3f9;
       --muted: #8fa0b5;
       --accent: #3b82f6;
       --income: #22c55e;
       --expense: #ef4444;
-      --overlay: 0.78;
+      --overlay: 0.80;
       --blur: 14px;
-      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
     }
 
     body.light-theme {
@@ -37,10 +37,11 @@
 
     body {
       font-family: var(--mono);
+      font-variant-ligatures: none;
       background: var(--bg);
       color: var(--text);
       min-height: 100dvh;
-      padding: calc(12px + env(safe-area-inset-top)) 12px calc(28px + env(safe-area-inset-bottom));
+      padding: calc(12px + env(safe-area-inset-top)) 10px calc(28px + env(safe-area-inset-bottom));
       position: relative;
       overflow-x: hidden;
     }
@@ -51,7 +52,7 @@
       background-size: cover;
       background-position: center;
       z-index: -2;
-      opacity: 0.55;
+      opacity: 0.5;
     }
 
     .bg-scrim {
@@ -64,7 +65,7 @@
     }
 
     .app {
-      max-width: 560px;
+      max-width: 620px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -72,7 +73,7 @@
     }
 
     .card {
-      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      background: color-mix(in srgb, var(--surface) 90%, transparent);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
@@ -86,10 +87,9 @@
       flex-wrap: wrap;
     }
 
-    .brand-title { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
-    .status { font-size: 11px; color: var(--income); display: flex; align-items: center; gap: 6px; }
+    .brand-title { font-size: 14px; font-weight: 700; }
+    .status { font-size: 11px; color: var(--income); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--income); }
-
     .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
     button, select, input, .file-btn {
@@ -104,41 +104,37 @@
     }
 
     button, .file-btn { cursor: pointer; font-weight: 600; }
-    button:active { transform: scale(0.99); }
     .file-btn input { display: none; }
+    .btn-inc { background: rgba(34, 197, 94, 0.16); border-color: rgba(34, 197, 94, 0.45); color: var(--income); }
+    .btn-exp { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: var(--expense); }
+    .btn-acc { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+    .tui-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
-    .kpi {
-      background: color-mix(in srgb, var(--surface-2) 85%, transparent);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
+    pre.tui {
+      font-family: var(--mono);
+      font-variant-ligatures: none;
+      font-size: clamp(9.5px, 2.25vw, 12.5px);
+      line-height: 1.25;
+      letter-spacing: 0;
+      white-space: pre;
+      margin: 0;
+      color: var(--text);
     }
 
-    .kpi .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; }
-    .kpi .val { font-size: 15px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
-    .inc { color: var(--income); }
-    .exp { color: var(--expense); }
+    .inc { color: var(--income); font-weight: 700; }
+    .exp { color: var(--expense); font-weight: 700; }
     .mut { color: var(--muted); }
-    .acc { color: var(--accent); }
-
-    .sec-title {
-      font-size: 11px;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 8px;
-    }
+    .acc { color: var(--accent); font-weight: 700; }
 
     .form-grid {
       display: grid;
-      grid-template-columns: 1.6fr 1fr 1.2fr;
+      grid-template-columns: 1.6fr 1fr 1.1fr;
       gap: 8px;
+      margin-top: 8px;
     }
 
     .btn-pair {
@@ -148,52 +144,29 @@
       margin-top: 8px;
     }
 
-    .btn-inc { background: rgba(34, 197, 94, 0.16); border-color: rgba(34, 197, 94, 0.45); color: var(--income); }
-    .btn-exp { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: var(--expense); }
-    .btn-acc { background: var(--accent); border-color: var(--accent); color: #fff; }
-
     .filters-grid {
       display: grid;
-      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      grid-template-columns: 1.5fr 1fr 1fr 0.9fr;
       gap: 6px;
+      margin-top: 8px;
     }
 
     @media (max-width: 520px) {
-      .kpi-grid { grid-template-columns: 1fr; }
       .form-grid { grid-template-columns: 1fr; }
       .filters-grid { grid-template-columns: 1fr 1fr; }
     }
 
-    pre.ascii {
-      font-family: var(--mono);
-      font-size: clamp(9.5px, 2.35vw, 12px);
-      line-height: 1.32;
-      white-space: pre;
-      overflow-x: auto;
-      color: var(--text);
-    }
-
-    .tx-row {
+    .tx-controls {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 2px;
-      border-bottom: 1px dashed var(--border);
-      font-size: 12px;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
     }
-
-    .tx-row:last-child { border-bottom: none; }
-    .tx-main { min-width: 0; flex: 1; }
-    .tx-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tx-meta { font-size: 11px; color: var(--muted); }
-    .tx-right { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .del-btn { padding: 4px 7px; font-size: 11px; color: var(--muted); }
 
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.7);
+      background: rgba(0, 0, 0, 0.72);
       display: none;
       align-items: center;
       justify-content: center;
@@ -215,46 +188,19 @@
       overflow-y: auto;
     }
 
-    .color-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
+    .color-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .color-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 10px; font-size: 12px;
     }
-
-    .color-item input[type="color"] {
-      width: 34px;
-      height: 24px;
-      padding: 0;
-      border: none;
-      background: transparent;
-    }
+    .color-item input[type="color"] { width: 34px; height: 24px; padding: 0; border: none; background: transparent; }
 
     .toast {
-      position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 12px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
-      z-index: 100;
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 9px 16px; border-radius: 999px; font-size: 12px;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 100;
     }
     .toast.show { opacity: 1; }
   </style>
@@ -270,6 +216,7 @@
         <div class="status"><span class="dot"></span><span id="statusText">ONLINE</span></div>
       </div>
       <div class="actions">
+        <button type="button" id="btnDemo">Демо</button>
         <button type="button" id="btnExport">JSON</button>
         <button type="button" id="btnCsv">CSV</button>
         <label class="file-btn">Импорт<input type="file" id="importInput" accept="application/json"></label>
@@ -277,28 +224,14 @@
       </div>
     </div>
 
-    <div class="card">
-      <pre class="ascii mut" id="asciiBanner"></pre>
-      <div class="kpi-grid" style="margin-top: 8px;">
-        <div class="kpi">
-          <div class="lbl">Баланс</div>
-          <div class="val" id="kpiBalance">0 ₽</div>
-        </div>
-        <div class="kpi">
-          <div class="lbl">Доходы</div>
-          <div class="val inc" id="kpiIncome">+0 ₽</div>
-        </div>
-        <div class="kpi">
-          <div class="lbl">Расходы</div>
-          <div class="val exp" id="kpiExpense">-0 ₽</div>
-        </div>
-      </div>
+    <div class="card tui-scroll">
+      <pre class="tui" id="tuiHeaderKpi"></pre>
     </div>
 
     <div class="card">
-      <div class="sec-title">┌─ Новая операция</div>
+      <pre class="tui mut" id="tuiFormTitle"></pre>
       <div class="form-grid">
-        <input type="text" id="desc" placeholder="Описание">
+        <input type="text" id="desc" placeholder="Описание (например, аренда)">
         <input type="number" id="amt" placeholder="Сумма ₽" inputmode="decimal" min="0.01" step="0.01">
         <select id="cat">
           <option value="salary">Зарплата</option>
@@ -316,7 +249,7 @@
     </div>
 
     <div class="card">
-      <div class="sec-title">┌─ Фильтры</div>
+      <pre class="tui mut" id="tuiFilterTitle"></pre>
       <div class="filters-grid">
         <input type="text" id="fSearch" placeholder="Поиск...">
         <select id="fType">
@@ -342,19 +275,13 @@
       </div>
     </div>
 
-    <div class="card">
-      <div class="sec-title">┌─ Динамика по дням (█ доход · ░ расход · ▓ оба)</div>
-      <pre class="ascii" id="flowChart"></pre>
+    <div class="card tui-scroll">
+      <pre class="tui" id="tuiCharts"></pre>
     </div>
 
-    <div class="card">
-      <div class="sec-title">┌─ Структура расходов (ASCII)</div>
-      <pre class="ascii" id="catChart"></pre>
-    </div>
-
-    <div class="card">
-      <div class="sec-title">┌─ История операций</div>
-      <div id="txList"></div>
+    <div class="card tui-scroll">
+      <pre class="tui" id="tuiHistory"></pre>
+      <div class="tx-controls" id="txDeleteBar"></div>
     </div>
   </div>
 
@@ -375,10 +302,10 @@
         <label class="color-item">Текст <input type="color" id="cText"></label>
         <label class="color-item">Акцент <input type="color" id="cAccent"></label>
       </div>
-      <label class="tx-meta">Затемнение: <span id="overlayVal">0.78</span>
+      <label class="mut" style="font-size:12px;">Затемнение: <span id="overlayVal">0.80</span>
         <input type="range" id="rOverlay" min="0.2" max="0.95" step="0.02" style="width:100%;">
       </label>
-      <label class="tx-meta">Размытие: <span id="blurVal">14px</span>
+      <label class="mut" style="font-size:12px;">Размытие: <span id="blurVal">14px</span>
         <input type="range" id="rBlur" min="0" max="32" step="1" style="width:100%;">
       </label>
       <button type="button" class="btn-acc" id="saveThemeBtn">Сохранить настройки</button>
@@ -388,6 +315,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    const W = 64; // Строгая ширина ASCII-рамки в символах
     const CATS = {
       salary: 'Зарплата',
       food: 'Продукты',
@@ -399,10 +327,41 @@
 
     const DEFAULT_BG = 'https://i.pinimg.com/1200x/09/42/81/0942812567b8bd8717e0c458290d54f8.jpg';
 
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function pad(s, len) {
+      s = String(s);
+      return s.length >= len ? s.slice(0, len) : s + ' '.repeat(len - s.length);
+    }
+
+    function boxTop(title = '') {
+      if (!title) return '╔' + '═'.repeat(W - 2) + '╗';
+      const label = ` ${title} `;
+      const rest = Math.max(0, W - 3 - label.length);
+      return '╔═' + label + '═'.repeat(rest) + '╗';
+    }
+
+    function boxMid() {
+      return '╠' + '═'.repeat(W - 2) + '╣';
+    }
+
+    function boxBot() {
+      return '╚' + '═'.repeat(W - 2) + '╝';
+    }
+
+    function boxLine(rawText, htmlText = null) {
+      const inner = W - 4;
+      const clipped = pad(rawText, inner);
+      const body = htmlText ?? esc(clipped);
+      return '║ ' + body + ' ║';
+    }
+
     class SmartFinanceAscii {
       constructor() {
         this.tg = window.Telegram?.WebApp || null;
-        this.storageKey = 'smart_finance_ascii_v1';
+        this.storageKey = 'smart_finance_ascii_v2';
         this.state = {
           transactions: [],
           theme: {
@@ -411,7 +370,7 @@
             surface: '#131923',
             text: '#eef3f9',
             accent: '#3b82f6',
-            overlay: 0.78,
+            overlay: 0.80,
             blur: 14,
             bgUrl: DEFAULT_BG
           }
@@ -431,7 +390,9 @@
       load() {
         try {
           const local = JSON.parse(localStorage.getItem(this.storageKey) || 'null');
-          if (local?.transactions) this.state = { ...this.state, ...local, theme: { ...this.state.theme, ...(local.theme || {}) } };
+          if (local?.transactions) {
+            this.state = { ...this.state, ...local, theme: { ...this.state.theme, ...(local.theme || {}) } };
+          }
         } catch (_) {}
 
         if (this.tg?.CloudStorage) {
@@ -472,9 +433,7 @@
         r.setProperty('--overlay', String(t.overlay));
         r.setProperty('--blur', `${t.blur}px`);
 
-        const photo = document.getElementById('bgPhoto');
-        photo.style.backgroundImage = t.bgUrl ? `url("${t.bgUrl}")` : 'none';
-
+        document.getElementById('bgPhoto').style.backgroundImage = t.bgUrl ? `url("${t.bgUrl}")` : 'none';
         document.getElementById('cBg').value = t.bg;
         document.getElementById('cSurface').value = t.surface;
         document.getElementById('cText').value = t.text;
@@ -517,7 +476,7 @@
             this.save();
             this.toast('Палитра подобрана автоматически');
           } catch (_) {
-            this.toast('Не удалось прочитать пиксели фона (CORS)');
+            this.toast('CORS заблокировал чтение пикселей');
           }
         };
         img.src = url;
@@ -542,115 +501,140 @@
         return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(n) + ' ₽';
       }
 
-      pad(s, n) {
-        s = String(s);
-        return s.length >= n ? s.slice(0, n) : s + ' '.repeat(n - s.length);
-      }
-
-      renderFlow(rows) {
-        const map = {};
-        rows.forEach((t) => {
-          const d = t.date.slice(5, 10);
-          if (!map[d]) map[d] = { inc: 0, exp: 0 };
-          if (t.type === 'income') map[d].inc += t.amt; else map[d].exp += t.amt;
-        });
-        const days = Object.keys(map).sort().slice(-10);
-        if (!days.length) return '└── нет данных за выбранный период';
-
-        const maxVal = Math.max(1, ...days.map((d) => Math.max(map[d].inc, map[d].exp)));
-        const h = 6;
-        const out = [];
-        for (let r = h; r >= 1; r--) {
-          const th = (r / h) * maxVal;
-          const lbl = r === h ? this.pad(this.fmt(maxVal), 8) : r === 1 ? this.pad('0 ₽', 8) : '        ';
-          let line = `${lbl} │ `;
-          for (const d of days) {
-            const { inc, exp } = map[d];
-            const iOn = inc >= th, eOn = exp >= th;
-            line += iOn && eOn ? '▓  ' : iOn ? '█  ' : eOn ? '░  ' : '·  ';
-          }
-          out.push(line);
-        }
-        out.push('         └' + '───'.repeat(days.length));
-        out.push('          ' + days.map((d) => d.replace('-', '.')).join(' '));
-        return out.join('\n');
-      }
-
-      renderCats(rows) {
-        const expRows = rows.filter((t) => t.type === 'expense');
-        const total = expRows.reduce((a, t) => a + t.amt, 0);
-        if (!total) return '└── расходов нет';
-        const map = {};
-        expRows.forEach((t) => { map[t.cat] = (map[t.cat] || 0) + t.amt; });
-        const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
-        const w = 18;
-        return entries.map(([cat, val]) => {
-          const pct = Math.round((val / total) * 100);
-          const fill = Math.max(1, Math.round((val / total) * w));
-          return `${this.pad(CATS[cat] || cat, 10)} │${'█'.repeat(fill)}${'░'.repeat(w - fill)}│ ${String(pct).padStart(2, ' ')}% (${this.fmt(val)})`;
-        }).join('\n');
-      }
-
       render() {
         const rows = this.filtered();
         let inc = 0, exp = 0;
         rows.forEach((t) => (t.type === 'income' ? inc += t.amt : exp += t.amt));
+        const bal = inc - exp;
 
-        const uid = this.tg?.initDataUnsafe?.user?.id || 'GITHUB_PREVIEW';
-        document.getElementById('asciiBanner').textContent =
-`╔════════════════════════════════════════════════════╗
-║ SMART FINANCE TUI              [USER:${this.pad(uid, 13)}] ║
-╚════════════════════════════════════════════════════╝`;
+        const uid = String(this.tg?.initDataUnsafe?.user?.id || 'GITHUB_PREVIEW').slice(0, 14);
+        const topRaw = `SMART FINANCE TUI${' '.repeat(Math.max(1, W - 28 - uid.length))}[USER:${uid}]`;
+        const c1 = 18, c2 = 18, c3 = 20;
+        const kpiTop = `┌${'─'.repeat(c1)}┬${'─'.repeat(c2)}┬${'─'.repeat(c3)}┐`;
+        const kpiLbl = `│${pad(' БАЛАНС', c1)}│${pad(' ДОХОДЫ', c2)}│${pad(' РАСХОДЫ', c3)}│`;
+        const kpiVal = `│${pad(' ' + (bal >= 0 ? '+' : '') + this.fmt(bal), c1)}│${pad(' +' + this.fmt(inc), c2)}│${pad(' -' + this.fmt(exp), c3)}│`;
+        const kpiBot = `└${'─'.repeat(c1)}┴${'─'.repeat(c2)}┴${'─'.repeat(c3)}┘`;
 
-        document.getElementById('kpiBalance').textContent = this.fmt(inc - exp);
-        document.getElementById('kpiIncome').textContent = '+' + this.fmt(inc);
-        document.getElementById('kpiExpense').textContent = '-' + this.fmt(exp);
+        document.getElementById('tuiHeaderKpi').innerHTML = [
+          boxTop(),
+          boxLine(topRaw, `<span class="acc">SMART FINANCE TUI</span>${' '.repeat(Math.max(1, W - 28 - uid.length))}<span class="mut">[USER:${esc(uid)}]</span>`),
+          boxMid(),
+          boxLine(kpiTop),
+          boxLine(kpiLbl),
+          boxLine(kpiVal),
+          boxLine(kpiBot),
+          boxBot()
+        ].join('\n');
 
-        document.getElementById('flowChart').textContent = this.renderFlow(rows);
-        document.getElementById('catChart').textContent = this.renderCats(rows);
+        document.getElementById('tuiFormTitle').textContent = '┌─ НОВАЯ ОПЕРАЦИЯ ' + '─'.repeat(Math.max(0, W - 22)) + '┐';
+        document.getElementById('tuiFilterTitle').textContent = '┌─ ФИЛЬТРЫ ' + '─'.repeat(Math.max(0, W - 15)) + '┐';
 
-        const list = document.getElementById('txList');
-        list.replaceChildren();
-        if (!rows.length) {
-          const empty = document.createElement('div');
-          empty.className = 'tx-meta';
-          empty.textContent = '└── записей нет';
-          list.appendChild(empty);
-          return;
+        // Графики
+        const chartLines = [boxTop('ДИНАМИКА ПО ДНЯМ (█ ДОХОД  ░ РАСХОД  ▓ ОБА)')];
+        const daysMap = {};
+        rows.forEach((t) => {
+          const d = t.date.slice(5, 10);
+          if (!daysMap[d]) daysMap[d] = { inc: 0, exp: 0 };
+          if (t.type === 'income') daysMap[d].inc += t.amt; else daysMap[d].exp += t.amt;
+        });
+        const days = Object.keys(daysMap).sort().slice(-8);
+
+        if (!days.length) {
+          chartLines.push(boxLine('  (нет данных за выбранный период)', '  <span class="mut">(нет данных за выбранный период)</span>'));
+        } else {
+          const maxVal = Math.max(1, ...days.map((d) => Math.max(daysMap[d].inc, daysMap[d].exp)));
+          const h = 6;
+          for (let r = h; r >= 1; r--) {
+            const th = (r / h) * maxVal;
+            const yLbl = r === h ? pad(this.fmt(maxVal), 8) : r === 1 ? pad('0 ₽', 8) : '        ';
+            let raw = `${yLbl} │ `;
+            let html = `<span class="mut">${esc(yLbl)} │ </span>`;
+            for (const d of days) {
+              const { inc: iV, exp: eV } = daysMap[d];
+              const iOn = iV >= th, eOn = eV >= th;
+              const ch = iOn && eOn ? '▓' : iOn ? '█' : eOn ? '░' : '·';
+              const cls = iOn && eOn ? 'acc' : iOn ? 'inc' : eOn ? 'exp' : 'mut';
+              raw += `${ch}   `;
+              html += `<span class="${cls}">${ch}</span>   `;
+            }
+            chartLines.push(boxLine(raw, html));
+          }
+          const axisRaw = '         └' + '─'.repeat(days.length * 4);
+          const labelsRaw = '          ' + days.map((d) => pad(d.replace('-', '.'), 4)).join('');
+          chartLines.push(boxLine(axisRaw, `<span class="mut">${esc(axisRaw)}</span>`));
+          chartLines.push(boxLine(labelsRaw, `<span class="mut">${esc(labelsRaw)}</span>`));
         }
 
-        rows.forEach((t) => {
-          const row = document.createElement('div');
-          row.className = 'tx-row';
-          const main = document.createElement('div');
-          main.className = 'tx-main';
-          const title = document.createElement('div');
-          title.className = 'tx-title';
-          title.textContent = t.desc;
-          const meta = document.createElement('div');
-          meta.className = 'tx-meta';
-          meta.textContent = `[${CATS[t.cat] || t.cat}] · ${new Date(t.date).toLocaleDateString('ru-RU')}`;
-          main.append(title, meta);
+        chartLines.push(boxMid());
+        chartLines.push(boxLine('СТРУКТУРА РАСХОДОВ', '<span class="acc">СТРУКТУРА РАСХОДОВ</span>'));
+        const expRows = rows.filter((t) => t.type === 'expense');
+        const expTotal = expRows.reduce((a, t) => a + t.amt, 0);
+        if (!expTotal) {
+          chartLines.push(boxLine('  (расходов нет)', '  <span class="mut">(расходов нет)</span>'));
+        } else {
+          const catMap = {};
+          expRows.forEach((t) => { catMap[t.cat] = (catMap[t.cat] || 0) + t.amt; });
+          const barW = 16;
+          Object.entries(catMap).sort((a, b) => b[1] - a[1]).forEach(([cat, val]) => {
+            const pct = Math.round((val / expTotal) * 100);
+            const fill = Math.max(1, Math.round((val / expTotal) * barW));
+            const name = pad(CATS[cat] || cat, 9);
+            const bar = '█'.repeat(fill) + '░'.repeat(barW - fill);
+            const raw = `${name} │${bar}│ ${String(pct).padStart(2, ' ')}% ${this.fmt(val)}`;
+            const html = `${esc(name)} │<span class="exp">${'█'.repeat(fill)}</span><span class="mut">${'░'.repeat(barW - fill)}</span>│ ${String(pct).padStart(2, ' ')}% ${esc(this.fmt(val))}`;
+            chartLines.push(boxLine(raw, html));
+          });
+        }
+        chartLines.push(boxBot());
+        document.getElementById('tuiCharts').innerHTML = chartLines.join('\n');
 
-          const right = document.createElement('div');
-          right.className = 'tx-right';
-          const amt = document.createElement('span');
-          amt.className = t.type === 'income' ? 'inc' : 'exp';
-          amt.textContent = `${t.type === 'income' ? '+' : '-'}${this.fmt(t.amt)}`;
-          const del = document.createElement('button');
-          del.type = 'button';
-          del.className = 'del-btn';
-          del.textContent = '[X]';
-          del.onclick = () => {
-            this.state.transactions = this.state.transactions.filter((x) => x.id !== t.id);
-            this.save();
-            this.render();
-            this.toast('Удалено');
-          };
-          right.append(amt, del);
-          row.append(main, right);
-          list.appendChild(row);
-        });
+        // История
+        const histLines = [boxTop('ИСТОРИЯ ОПЕРАЦИЙ')];
+        const delBar = document.getElementById('txDeleteBar');
+        delBar.replaceChildren();
+
+        if (!rows.length) {
+          histLines.push(boxLine('  (записей нет)', '  <span class="mut">(записей нет)</span>'));
+        } else {
+          rows.slice(0, 15).forEach((t, idx) => {
+            const dt = new Date(t.date).toLocaleDateString('ru-RU').slice(0, 5);
+            const cat = pad(CATS[t.cat] || t.cat, 8);
+            const desc = pad(t.desc, 19);
+            const sign = t.type === 'income' ? '+' : '-';
+            const amtStr = `${sign}${this.fmt(t.amt)}`;
+            const raw = `#${pad(idx + 1, 2)} ${dt} [${cat}] ${desc} ${amtStr}`;
+            const html = `<span class="mut">#${esc(pad(idx + 1, 2))}</span> ${esc(dt)} <span class="acc">[${esc(cat)}]</span> ${esc(desc)} <span class="${t.type === 'income' ? 'inc' : 'exp'}">${esc(amtStr)}</span>`;
+            histLines.push(boxLine(raw, html));
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = `Удалить #${idx + 1}`;
+            btn.onclick = () => {
+              this.state.transactions = this.state.transactions.filter((x) => x.id !== t.id);
+              this.save();
+              this.render();
+              this.toast('Удалено');
+            };
+            delBar.appendChild(btn);
+          });
+        }
+        histLines.push(boxBot());
+        document.getElementById('tuiHistory').innerHTML = histLines.join('\n');
+      }
+
+      seedDemo() {
+        const now = Date.now();
+        const day = 86400000;
+        this.state.transactions = [
+          { id: 1, type: 'income', cat: 'salary', desc: 'Аванс / Зарплата', amt: 120000, date: new Date(now - day * 1).toISOString() },
+          { id: 2, type: 'expense', cat: 'housing', desc: 'Аренда квартиры', amt: 42000, date: new Date(now - day * 2).toISOString() },
+          { id: 3, type: 'expense', cat: 'food', desc: 'Продукты на неделю', amt: 14500, date: new Date(now - day * 4).toISOString() },
+          { id: 4, type: 'expense', cat: 'cafe', desc: 'Ужин в кафе', amt: 6200, date: new Date(now - day * 6).toISOString() },
+          { id: 5, type: 'expense', cat: 'transport', desc: 'Такси и метро', amt: 8800, date: new Date(now - day * 9).toISOString() }
+        ];
+        this.save();
+        this.render();
+        this.toast('Загружены демо-данные');
       }
 
       add(type) {
@@ -676,6 +660,7 @@
       }
 
       bind() {
+        document.getElementById('btnDemo').onclick = () => this.seedDemo();
         document.getElementById('addInc').onclick = () => this.add('income');
         document.getElementById('addExp').onclick = () => this.add('expense');
         ['fSearch', 'fType', 'fCat', 'fPeriod'].forEach((id) => {
