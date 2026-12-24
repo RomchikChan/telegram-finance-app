@@ -2,403 +2,781 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Smart Finance</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Smart Finance ASCII TUI</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --primary-color: #40a7e3;
-      --income-color: #34C759;
-      --expense-color: #FF3B30;
-      --bg-color: #F2F2F7;
-      --card-bg: rgba(255, 255, 255, 0.85);
-      --text-color: #1c1c1e;
-      --border-radius: 20px;
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-      --input-bg: rgba(255, 255, 255, 0.7);
+      --bg: #0c1017;
+      --surface: #131923;
+      --surface-2: #1a2331;
+      --border: #2a374b;
+      --text: #eef3f9;
+      --muted: #8fa0b5;
+      --accent: #3b82f6;
+      --income: #22c55e;
+      --expense: #ef4444;
+      --overlay: 0.78;
+      --blur: 14px;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
-    /* Темная тема через класс на body */
-    body.dark-theme {
-      --bg-color: #000000;
-      --card-bg: rgba(28, 28, 30, 0.9);
-      --text-color: #FFFFFF;
-      --shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
-      --input-bg: rgba(44, 44, 46, 0.7);
+    body.light-theme {
+      --bg: #e9eef5;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --income: #15803d;
+      --expense: #b91c1c;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    
+
     body {
-      font-family: -apple-system, system-ui, sans-serif;
-      background-color: var(--bg-color);
-      color: var(--text-color);
-      min-height: 100vh;
+      font-family: var(--mono);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: calc(12px + env(safe-area-inset-top)) 12px calc(28px + env(safe-area-inset-bottom));
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .bg-photo {
+      position: fixed;
+      inset: 0;
       background-size: cover;
       background-position: center;
-      background-attachment: fixed;
+      z-index: -2;
+      opacity: 0.55;
+    }
+
+    .bg-scrim {
+      position: fixed;
+      inset: 0;
+      background: color-mix(in srgb, var(--bg) calc(var(--overlay) * 100%), transparent);
+      backdrop-filter: blur(var(--blur));
+      -webkit-backdrop-filter: blur(var(--blur));
+      z-index: -1;
+    }
+
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
       display: flex;
-      justify-content: center;
-      transition: background-color 0.3s;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .app-container { width: 100%; max-width: 500px; padding: 16px; display: flex; flex-direction: column; }
-    
-    header, .balance-card, .analytics-card, .add-transaction, .transactions {
-      background: var(--card-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-      border-radius: var(--border-radius); padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow); 
-      border: 1px solid rgba(255, 255, 255, 0.1);
+    .card {
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
     }
 
-    h1 { font-size: 22px; margin-bottom: 15px; font-weight: 800; }
-    h2 { font-size: 14px; opacity: 0.6; margin-bottom: 12px; text-transform: uppercase; }
-    
-    .period-selector { display: flex; gap: 8px; margin-bottom: 5px; }
-    .period-btn { flex: 1; padding: 10px; border: none; border-radius: 12px; background: rgba(120,120,128,0.1); color: var(--text-color); font-size: 13px; cursor: pointer; }
-    .period-btn.active { background: var(--primary-color); color: white; }
-    .toolbar { display: flex; gap: 8px; margin-top: 10px; }
-    .toolbar .period-btn { text-align: center; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+    .status { font-size: 11px; color: var(--income); display: flex; align-items: center; gap: 6px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--income); }
+
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    button, select, input, .file-btn {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      outline: none;
+    }
+
+    button, .file-btn { cursor: pointer; font-weight: 600; }
+    button:active { transform: scale(0.99); }
     .file-btn input { display: none; }
-    
-    .balance-amount { font-size: 36px; font-weight: 800; margin-bottom: 15px; letter-spacing: -1px; }
-    .inc-exp-row { display: flex; gap: 10px; }
-    .stat-box { flex: 1; padding: 12px; border-radius: 14px; font-size: 13px; }
-    .stat-inc { background: rgba(52,199,89,0.12); color: var(--income-color); }
-    .stat-exp { background: rgba(255,59,48,0.12); color: var(--expense-color); }
-    
-    input, select { 
-      width: 100%; padding: 14px; border-radius: 12px; border: 1px solid rgba(120,120,128,0.2); 
-      margin-bottom: 10px; background: var(--input-bg); color: var(--text-color); font-size: 16px; 
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
     }
-    
-    .btn-group { display: flex; gap: 10px; }
-    button.main-btn { flex: 1; padding: 16px; border: none; border-radius: 14px; color: white; font-weight: 700; cursor: pointer; }
-    
-    .transaction-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(142,142,147,0.15); }
-    
-    .theme-btns { position: fixed; bottom: 25px; right: 25px; display: flex; flex-direction: column; gap: 12px; z-index: 1000; }
-    .circle-btn { width: 50px; height: 50px; border-radius: 25px; background: rgba(44, 44, 46, 0.9); backdrop-filter: blur(10px); color: white; display: flex; align-items: center; justify-content: center; border: none; box-shadow: 0 8px 25px rgba(0,0,0,0.3); cursor: pointer; font-size: 22px; }
-    
-    .toast { position: fixed; top: 40px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.85); color: white; padding: 12px 25px; border-radius: 30px; font-size: 14px; opacity: 0; transition: 0.3s; pointer-events: none; z-index: 2000; }
+
+    .kpi {
+      background: color-mix(in srgb, var(--surface-2) 85%, transparent);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .kpi .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .kpi .val { font-size: 15px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .inc { color: var(--income); }
+    .exp { color: var(--expense); }
+    .mut { color: var(--muted); }
+    .acc { color: var(--accent); }
+
+    .sec-title {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1.2fr;
+      gap: 8px;
+    }
+
+    .btn-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-inc { background: rgba(34, 197, 94, 0.16); border-color: rgba(34, 197, 94, 0.45); color: var(--income); }
+    .btn-exp { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: var(--expense); }
+    .btn-acc { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    @media (max-width: 520px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .filters-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    pre.ascii {
+      font-family: var(--mono);
+      font-size: clamp(9.5px, 2.35vw, 12px);
+      line-height: 1.32;
+      white-space: pre;
+      overflow-x: auto;
+      color: var(--text);
+    }
+
+    .tx-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 2px;
+      border-bottom: 1px dashed var(--border);
+      font-size: 12px;
+    }
+
+    .tx-row:last-child { border-bottom: none; }
+    .tx-main { min-width: 0; flex: 1; }
+    .tx-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-meta { font-size: 11px; color: var(--muted); }
+    .tx-right { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .del-btn { padding: 4px 7px; font-size: 11px; color: var(--muted); }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .color-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .color-item input[type="color"] {
+      width: 34px;
+      height: 24px;
+      padding: 0;
+      border: none;
+      background: transparent;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 100;
+    }
     .toast.show { opacity: 1; }
-    .chart-container { height: 220px; position: relative; margin: 10px 0; }
   </style>
 </head>
 <body>
+  <div class="bg-photo" id="bgPhoto"></div>
+  <div class="bg-scrim"></div>
 
-  <div class="app-container" id="main-app">
-    <header>
-      <h1>Мои финансы</h1>
-      <div class="toolbar">
-        <button class="period-btn" onclick="app.exportData()">Экспорт</button>
-        <label class="period-btn file-btn">Импорт<input type="file" accept="application/json" onchange="app.importData(event)"></label>
+  <div class="app">
+    <div class="card topbar">
+      <div>
+        <div class="brand-title">Smart Finance ASCII TUI</div>
+        <div class="status"><span class="dot"></span><span id="statusText">ONLINE</span></div>
       </div>
-      <div class="period-selector">
-        <button class="period-btn active" id="btn-all" onclick="app.setPeriod('all')">Все</button>
-        <button class="period-btn" id="btn-month" onclick="app.setPeriod('month')">Месяц</button>
-        <button class="period-btn" id="btn-week" onclick="app.setPeriod('week')">Неделя</button>
-      </div>
-    </header>
-
-    <div class="balance-card">
-      <h2>Баланс</h2>
-      <div class="balance-amount" id="balance">0 ₽</div>
-      <div class="inc-exp-row">
-        <div class="stat-box stat-inc">Доходы<br><b id="inc-total">0 ₽</b></div>
-        <div class="stat-box stat-exp">Расходы<br><b id="exp-total">0 ₽</b></div>
+      <div class="actions">
+        <button type="button" id="btnExport">JSON</button>
+        <button type="button" id="btnCsv">CSV</button>
+        <label class="file-btn">Импорт<input type="file" id="importInput" accept="application/json"></label>
+        <button type="button" id="btnAdmin">Админка</button>
       </div>
     </div>
 
-    <div class="analytics-card" id="chart-card" style="display: none;">
-      <h2>Аналитика</h2>
-      <div class="chart-container">
-        <canvas id="mainChart"></canvas>
+    <div class="card">
+      <pre class="ascii mut" id="asciiBanner"></pre>
+      <div class="kpi-grid" style="margin-top: 8px;">
+        <div class="kpi">
+          <div class="lbl">Баланс</div>
+          <div class="val" id="kpiBalance">0 ₽</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Доходы</div>
+          <div class="val inc" id="kpiIncome">+0 ₽</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Расходы</div>
+          <div class="val exp" id="kpiExpense">-0 ₽</div>
+        </div>
       </div>
     </div>
 
-    <div class="add-transaction">
-      <h2>Новая запись</h2>
-      <input type="text" id="desc" placeholder="Описание">
-      <input type="number" id="amt" placeholder="Сумма ₽" inputmode="decimal">
-      <select id="cat">
-        <option value="">Категория</option>
-        <optgroup label="Доходы"><option value="salary">Зарплата</option><option value="other-inc">Прочее</option></optgroup>
-        <optgroup label="Расходы"><option value="food">Продукты</option><option value="taxi">Транспорт</option><option value="cafe">Кафе</option><option value="other-exp">Другое</option></optgroup>
-      </select>
-      <div class="btn-group">
-        <button class="main-btn" style="background:#34C759" onclick="app.add('income')">Доход</button>
-        <button class="main-btn" style="background:#FF3B30" onclick="app.add('expense')">Расход</button>
+    <div class="card">
+      <div class="sec-title">┌─ Новая операция</div>
+      <div class="form-grid">
+        <input type="text" id="desc" placeholder="Описание">
+        <input type="number" id="amt" placeholder="Сумма ₽" inputmode="decimal" min="0.01" step="0.01">
+        <select id="cat">
+          <option value="salary">Зарплата</option>
+          <option value="food">Продукты</option>
+          <option value="housing">Жильё</option>
+          <option value="transport">Транспорт</option>
+          <option value="cafe">Кафе</option>
+          <option value="other">Другое</option>
+        </select>
+      </div>
+      <div class="btn-pair">
+        <button type="button" class="btn-inc" id="addInc">+ Доход</button>
+        <button type="button" class="btn-exp" id="addExp">- Расход</button>
       </div>
     </div>
 
-    <div class="transactions">
-      <h2>История</h2>
-      <div id="list"></div>
+    <div class="card">
+      <div class="sec-title">┌─ Фильтры</div>
+      <div class="filters-grid">
+        <input type="text" id="fSearch" placeholder="Поиск...">
+        <select id="fType">
+          <option value="all">Все типы</option>
+          <option value="income">Доходы</option>
+          <option value="expense">Расходы</option>
+        </select>
+        <select id="fCat">
+          <option value="all">Все кат.</option>
+          <option value="salary">Зарплата</option>
+          <option value="food">Продукты</option>
+          <option value="housing">Жильё</option>
+          <option value="transport">Транспорт</option>
+          <option value="cafe">Кафе</option>
+          <option value="other">Другое</option>
+        </select>
+        <select id="fPeriod">
+          <option value="30">30д</option>
+          <option value="7">7д</option>
+          <option value="90">90д</option>
+          <option value="all">Все</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">┌─ Динамика по дням (█ доход · ░ расход · ▓ оба)</div>
+      <pre class="ascii" id="flowChart"></pre>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">┌─ Структура расходов (ASCII)</div>
+      <pre class="ascii" id="catChart"></pre>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">┌─ История операций</div>
+      <div id="txList"></div>
     </div>
   </div>
 
-  <div class="theme-btns">
-    <button class="circle-btn" onclick="app.changeBg()">🖼</button>
-    <button class="circle-btn" id="theme-toggle-btn" onclick="app.toggleTheme()">🌙</button>
+  <div class="modal" id="adminModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="topbar">
+        <b>Админка темы и фона</b>
+        <button type="button" id="closeAdmin">Закрыть</button>
+      </div>
+      <div class="actions">
+        <label class="file-btn">Загрузить фон<input type="file" id="bgFileInput" accept="image/*"></label>
+        <button type="button" class="btn-acc" id="autoPaletteBtn">Авто-подбор цветов</button>
+        <button type="button" id="toggleModeBtn">Светлая / Тёмная</button>
+      </div>
+      <div class="color-grid">
+        <label class="color-item">Фон <input type="color" id="cBg"></label>
+        <label class="color-item">Карточка <input type="color" id="cSurface"></label>
+        <label class="color-item">Текст <input type="color" id="cText"></label>
+        <label class="color-item">Акцент <input type="color" id="cAccent"></label>
+      </div>
+      <label class="tx-meta">Затемнение: <span id="overlayVal">0.78</span>
+        <input type="range" id="rOverlay" min="0.2" max="0.95" step="0.02" style="width:100%;">
+      </label>
+      <label class="tx-meta">Размытие: <span id="blurVal">14px</span>
+        <input type="range" id="rBlur" min="0" max="32" step="1" style="width:100%;">
+      </label>
+      <button type="button" class="btn-acc" id="saveThemeBtn">Сохранить настройки</button>
+    </div>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <div class="toast" id="toast"></div>
 
-<script>
-class FinanceApp {
-  constructor() {
-    this.tg = window.Telegram.WebApp;
-    this.data = { 
-      transactions: [], 
-      isDark: false, 
-      bg: 'https://i.pinimg.com/1200x/09/42/81/0942812567b8bd8717e0c458290d54f8.jpg' 
+  <script>
+    const CATS = {
+      salary: 'Зарплата',
+      food: 'Продукты',
+      housing: 'Жильё',
+      transport: 'Транспорт',
+      cafe: 'Кафе',
+      other: 'Другое'
     };
-    this.period = 'all';
-    this.chart = null;
-    this.isSaving = false;
-    this.saveAgain = false;
-    this.init();
-  }
 
-  init() {
-    this.tg.expand();
-    this.tg.ready();
-    this.sync();
-    window.addEventListener('focus', () => this.sync());
-  }
+    const DEFAULT_BG = 'https://i.pinimg.com/1200x/09/42/81/0942812567b8bd8717e0c458290d54f8.jpg';
 
-  async sync() {
-    this.tg.CloudStorage.getItem('finance_data', (err, val) => {
-      if (err) return this.showToast('Не удалось загрузить данные');
-      if (val) {
-        try {
-          const parsed = JSON.parse(val);
-          if (!parsed || !Array.isArray(parsed.transactions)) throw new Error();
-          this.data = parsed;
-        } catch(e) { return this.showToast('Данные повреждены'); }
-      }
-      this.applyTheme();
-      this.render();
-    });
-  }
-
-  async save() {
-    if (this.isSaving) { this.saveAgain = true; return; }
-    this.isSaving = true;
-    const json = JSON.stringify(this.data);
-    this.tg.CloudStorage.setItem('finance_data', json, (err) => {
-      this.isSaving = false;
-      if (err) this.showToast('Ошибка сохранения. Сделайте экспорт');
-      else this.render();
-      if (this.saveAgain) { this.saveAgain = false; this.save(); }
-    });
-  }
-
-  exportData() {
-    const blob = new Blob([JSON.stringify(this.data, null, 2)], {type: 'application/json'});
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `finance-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
-    this.showToast('Резервная копия создана');
-  }
-
-  importData(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const imported = JSON.parse(reader.result);
-        if (!imported || !Array.isArray(imported.transactions)) throw new Error();
-        if (!confirm('Заменить текущие данные импортированными?')) return;
-        this.data = {
-          transactions: imported.transactions.filter(t => t && Number.isFinite(t.amt) && (t.type === 'income' || t.type === 'expense')),
-          isDark: Boolean(imported.isDark),
-          bg: typeof imported.bg === 'string' ? imported.bg : this.data.bg
+    class SmartFinanceAscii {
+      constructor() {
+        this.tg = window.Telegram?.WebApp || null;
+        this.storageKey = 'smart_finance_ascii_v1';
+        this.state = {
+          transactions: [],
+          theme: {
+            light: false,
+            bg: '#0c1017',
+            surface: '#131923',
+            text: '#eef3f9',
+            accent: '#3b82f6',
+            overlay: 0.78,
+            blur: 14,
+            bgUrl: DEFAULT_BG
+          }
         };
-        this.applyTheme();
-        this.save();
-        this.showToast('Данные импортированы');
-      } catch(e) { this.showToast('Неверный файл резервной копии'); }
-      event.target.value = '';
-    };
-    reader.readAsText(file);
-  }
-
-  showToast(txt) {
-    const el = document.getElementById('toast');
-    if(el) {
-      el.textContent = txt; el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 2500);
-    }
-  }
-
-  setPeriod(p) {
-    this.period = p;
-    document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
-    const btn = document.getElementById('btn-' + p);
-    if(btn) btn.classList.add('active');
-    this.render();
-  }
-
-  add(type) {
-    const d = document.getElementById('desc').value.trim();
-    const a = parseFloat(document.getElementById('amt').value);
-    const c = document.getElementById('cat').value;
-    if (!d || isNaN(a) || a <= 0 || !c) return this.showToast('Ошибка данных');
-    
-    this.data.transactions.push({ 
-      id: Date.now(), 
-      type, 
-      desc: d, 
-      amt: a, 
-      cat: c, 
-      date: new Date().toISOString() 
-    });
-    
-    this.save();
-    document.getElementById('desc').value = ''; 
-    document.getElementById('amt').value = '';
-    this.showToast('Записано');
-  }
-
-  delete(id) {
-    if(confirm('Удалить запись?')) {
-      this.data.transactions = this.data.transactions.filter(t => t.id !== id);
-      this.save();
-    }
-  }
-
-  applyTheme() {
-    // 1. Переключаем класс на body для CSS переменных
-    document.body.classList.toggle('dark-theme', this.data.isDark);
-    
-    // 2. Меняем иконку на кнопке
-    const themeBtn = document.getElementById('theme-toggle-btn');
-    if(themeBtn) themeBtn.textContent = this.data.isDark ? '☀️' : '🌙';
-    
-    // 3. Ставим фон
-    document.body.style.backgroundImage = `url('${this.data.bg}')`;
-  }
-
-  toggleTheme() {
-    this.data.isDark = !this.data.isDark;
-    this.applyTheme();
-    this.save();
-  }
-
-  changeBg() {
-    const b = [
-      'https://i.pinimg.com/1200x/09/42/81/0942812567b8bd8717e0c458290d54f8.jpg', 
-      'https://i.pinimg.com/1200x/7a/48/f6/7a48f65fa7a927de9ae62fb30deec888.jpg',
-      'https://i.pinimg.com/webp80/1200x/9c/95/12/9c95128db44d6a204cec7ee0028e08bc.webp'
-    ];
-    let idx = b.indexOf(this.data.bg);
-    this.data.bg = b[(idx + 1) % b.length];
-    this.applyTheme(); 
-    this.save();
-  }
-
-  render() {
-    const filtered = this.data.transactions.filter(t => {
-      if (this.period === 'all') return true;
-      const td = new Date(t.date);
-      const diff = (new Date() - td) / 86400000;
-      return this.period === 'week' ? diff <= 7 : diff <= 30;
-    });
-
-    let bal = 0, inc = 0, exp = 0;
-    const cats = {};
-    const listEl = document.getElementById('list');
-    if(!listEl) return;
-    listEl.replaceChildren();
-
-    filtered.sort((a,b) => b.id - a.id).forEach(t => {
-      if (t.type === 'income') { inc += t.amt; bal += t.amt; }
-      else { exp += t.amt; bal -= t.amt; cats[t.cat] = (cats[t.cat] || 0) + t.amt; }
-      
-      const item = document.createElement('div');
-      item.className = 'transaction-item';
-      const info = document.createElement('div');
-      info.className = 't-info';
-      const desc = document.createElement('div');
-      desc.style.fontWeight = '600';
-      desc.textContent = t.desc;
-      const date = document.createElement('div');
-      date.style.cssText = 'font-size:12px; opacity:0.5';
-      date.textContent = new Date(t.date).toLocaleDateString();
-      info.append(desc, date);
-      const right = document.createElement('div');
-      right.style.cssText = 'display:flex; align-items:center; gap:10px;';
-      const amount = document.createElement('b');
-      amount.style.color = t.type === 'income' ? 'var(--income-color)' : 'var(--expense-color)';
-      amount.textContent = `${t.type === 'income' ? '+' : '-'}${t.amt.toLocaleString()} ₽`;
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.textContent = '🗑';
-      remove.setAttribute('aria-label', 'Удалить запись');
-      remove.style.cssText = 'border:none;background:none;font-size:18px;cursor:pointer';
-      remove.addEventListener('click', () => this.delete(t.id));
-      right.append(amount, remove);
-      item.append(info, right);
-      listEl.appendChild(item);
-    });
-
-    document.getElementById('balance').textContent = bal.toLocaleString() + ' ₽';
-    document.getElementById('inc-total').textContent = inc.toLocaleString() + ' ₽';
-    document.getElementById('exp-total').textContent = exp.toLocaleString() + ' ₽';
-    this.updateChart(cats);
-  }
-
-  updateChart(cats) {
-    const keys = Object.keys(cats);
-    const card = document.getElementById('chart-card');
-    if(!card) return;
-    if (!keys.length) { card.style.display='none'; return; }
-    card.style.display='block';
-    
-    const ctxEl = document.getElementById('mainChart');
-    if(!ctxEl) return;
-    const ctx = ctxEl.getContext('2d');
-    
-    if (this.chart) this.chart.destroy();
-    
-    // Цвет текста для легенды зависит от темы
-    const textColor = this.data.isDark ? '#FFFFFF' : '#000000';
-
-    this.chart = new Chart(ctx, {
-      type: 'doughnut',
-      data: { 
-        labels: keys.map(k=>this.getCatName(k)), 
-        datasets: [{ 
-          data: Object.values(cats), 
-          backgroundColor: ['#FF3B30', '#FFCC00', '#007AFF', '#34C759', '#AF52DE', '#FF9500'], 
-          borderWidth: 0 
-        }] 
-      },
-      options: { 
-        cutout: '75%', 
-        plugins: { 
-          legend: { 
-            position: 'bottom', 
-            labels: { color: textColor, font: { size: 11 } } 
-          } 
-        }, 
-        maintainAspectRatio: false 
+        this.init();
       }
-    });
-  }
 
-  getCatName(c) {
-    const m = { salary:'Зарплата', food:'Продукты', taxi:'Транспорт', cafe:'Кафе', other_inc:'Прочее', other_exp:'Другое' };
-    return m[c] || 'Прочее';
-  }
-}
-const app = new FinanceApp();
-</script>
+      init() {
+        if (this.tg) {
+          this.tg.ready();
+          this.tg.expand();
+        }
+        this.bind();
+        this.load();
+      }
+
+      load() {
+        try {
+          const local = JSON.parse(localStorage.getItem(this.storageKey) || 'null');
+          if (local?.transactions) this.state = { ...this.state, ...local, theme: { ...this.state.theme, ...(local.theme || {}) } };
+        } catch (_) {}
+
+        if (this.tg?.CloudStorage) {
+          this.tg.CloudStorage.getItem('smart_finance_ascii_state', (err, raw) => {
+            if (!err && raw) {
+              try {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed.transactions)) {
+                  this.state = { ...this.state, ...parsed, theme: { ...this.state.theme, ...(parsed.theme || {}) } };
+                }
+              } catch (_) {}
+            }
+            this.applyTheme();
+            this.render();
+          });
+        } else {
+          this.applyTheme();
+          this.render();
+        }
+      }
+
+      save() {
+        const json = JSON.stringify(this.state);
+        localStorage.setItem(this.storageKey, json);
+        if (this.tg?.CloudStorage) {
+          this.tg.CloudStorage.setItem('smart_finance_ascii_state', json, () => {});
+        }
+      }
+
+      applyTheme() {
+        const t = this.state.theme;
+        document.body.classList.toggle('light-theme', Boolean(t.light));
+        const r = document.documentElement.style;
+        r.setProperty('--bg', t.bg);
+        r.setProperty('--surface', t.surface);
+        r.setProperty('--text', t.text);
+        r.setProperty('--accent', t.accent);
+        r.setProperty('--overlay', String(t.overlay));
+        r.setProperty('--blur', `${t.blur}px`);
+
+        const photo = document.getElementById('bgPhoto');
+        photo.style.backgroundImage = t.bgUrl ? `url("${t.bgUrl}")` : 'none';
+
+        document.getElementById('cBg').value = t.bg;
+        document.getElementById('cSurface').value = t.surface;
+        document.getElementById('cText').value = t.text;
+        document.getElementById('cAccent').value = t.accent;
+        document.getElementById('rOverlay').value = t.overlay;
+        document.getElementById('rBlur').value = t.blur;
+        document.getElementById('overlayVal').textContent = Number(t.overlay).toFixed(2);
+        document.getElementById('blurVal').textContent = `${t.blur}px`;
+      }
+
+      autoPaletteFromImage(url) {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          try {
+            const c = document.createElement('canvas');
+            c.width = 32; c.height = 32;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, 32, 32);
+            const data = ctx.getImageData(0, 0, 32, 32).data;
+            let r = 0, g = 0, b = 0, n = 0;
+            let acc = [59, 130, 246], bestSat = -1;
+            for (let i = 0; i < data.length; i += 4) {
+              const pr = data[i], pg = data[i + 1], pb = data[i + 2];
+              r += pr; g += pg; b += pb; n++;
+              const max = Math.max(pr, pg, pb), min = Math.min(pr, pg, pb);
+              const sat = max === 0 ? 0 : (max - min) / max;
+              if (sat > bestSat && max > 80) { bestSat = sat; acc = [pr, pg, pb]; }
+            }
+            const toHex = (x) => '#' + [x[0], x[1], x[2]].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+            const avg = [r / n, g / n, b / n];
+            const lum = (0.2126 * avg[0] + 0.7152 * avg[1] + 0.0722 * avg[2]) / 255;
+            const dark = lum < 0.45;
+            this.state.theme.light = !dark;
+            this.state.theme.bg = dark ? toHex(avg.map((v) => v * 0.16)) : '#e9eef5';
+            this.state.theme.surface = dark ? toHex(avg.map((v) => v * 0.28 + 14)) : '#ffffff';
+            this.state.theme.text = dark ? '#eef3f9' : '#0f172a';
+            this.state.theme.accent = toHex(acc);
+            this.applyTheme();
+            this.save();
+            this.toast('Палитра подобрана автоматически');
+          } catch (_) {
+            this.toast('Не удалось прочитать пиксели фона (CORS)');
+          }
+        };
+        img.src = url;
+      }
+
+      filtered() {
+        const q = document.getElementById('fSearch').value.trim().toLowerCase();
+        const type = document.getElementById('fType').value;
+        const cat = document.getElementById('fCat').value;
+        const period = document.getElementById('fPeriod').value;
+        const now = Date.now();
+        return this.state.transactions.filter((t) => {
+          if (type !== 'all' && t.type !== type) return false;
+          if (cat !== 'all' && t.cat !== cat) return false;
+          if (q && !t.desc.toLowerCase().includes(q)) return false;
+          if (period !== 'all' && (now - new Date(t.date).getTime()) / 86400000 > Number(period)) return false;
+          return true;
+        });
+      }
+
+      fmt(n) {
+        return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(n) + ' ₽';
+      }
+
+      pad(s, n) {
+        s = String(s);
+        return s.length >= n ? s.slice(0, n) : s + ' '.repeat(n - s.length);
+      }
+
+      renderFlow(rows) {
+        const map = {};
+        rows.forEach((t) => {
+          const d = t.date.slice(5, 10);
+          if (!map[d]) map[d] = { inc: 0, exp: 0 };
+          if (t.type === 'income') map[d].inc += t.amt; else map[d].exp += t.amt;
+        });
+        const days = Object.keys(map).sort().slice(-10);
+        if (!days.length) return '└── нет данных за выбранный период';
+
+        const maxVal = Math.max(1, ...days.map((d) => Math.max(map[d].inc, map[d].exp)));
+        const h = 6;
+        const out = [];
+        for (let r = h; r >= 1; r--) {
+          const th = (r / h) * maxVal;
+          const lbl = r === h ? this.pad(this.fmt(maxVal), 8) : r === 1 ? this.pad('0 ₽', 8) : '        ';
+          let line = `${lbl} │ `;
+          for (const d of days) {
+            const { inc, exp } = map[d];
+            const iOn = inc >= th, eOn = exp >= th;
+            line += iOn && eOn ? '▓  ' : iOn ? '█  ' : eOn ? '░  ' : '·  ';
+          }
+          out.push(line);
+        }
+        out.push('         └' + '───'.repeat(days.length));
+        out.push('          ' + days.map((d) => d.replace('-', '.')).join(' '));
+        return out.join('\n');
+      }
+
+      renderCats(rows) {
+        const expRows = rows.filter((t) => t.type === 'expense');
+        const total = expRows.reduce((a, t) => a + t.amt, 0);
+        if (!total) return '└── расходов нет';
+        const map = {};
+        expRows.forEach((t) => { map[t.cat] = (map[t.cat] || 0) + t.amt; });
+        const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+        const w = 18;
+        return entries.map(([cat, val]) => {
+          const pct = Math.round((val / total) * 100);
+          const fill = Math.max(1, Math.round((val / total) * w));
+          return `${this.pad(CATS[cat] || cat, 10)} │${'█'.repeat(fill)}${'░'.repeat(w - fill)}│ ${String(pct).padStart(2, ' ')}% (${this.fmt(val)})`;
+        }).join('\n');
+      }
+
+      render() {
+        const rows = this.filtered();
+        let inc = 0, exp = 0;
+        rows.forEach((t) => (t.type === 'income' ? inc += t.amt : exp += t.amt));
+
+        const uid = this.tg?.initDataUnsafe?.user?.id || 'GITHUB_PREVIEW';
+        document.getElementById('asciiBanner').textContent =
+`╔════════════════════════════════════════════════════╗
+║ SMART FINANCE TUI              [USER:${this.pad(uid, 13)}] ║
+╚════════════════════════════════════════════════════╝`;
+
+        document.getElementById('kpiBalance').textContent = this.fmt(inc - exp);
+        document.getElementById('kpiIncome').textContent = '+' + this.fmt(inc);
+        document.getElementById('kpiExpense').textContent = '-' + this.fmt(exp);
+
+        document.getElementById('flowChart').textContent = this.renderFlow(rows);
+        document.getElementById('catChart').textContent = this.renderCats(rows);
+
+        const list = document.getElementById('txList');
+        list.replaceChildren();
+        if (!rows.length) {
+          const empty = document.createElement('div');
+          empty.className = 'tx-meta';
+          empty.textContent = '└── записей нет';
+          list.appendChild(empty);
+          return;
+        }
+
+        rows.forEach((t) => {
+          const row = document.createElement('div');
+          row.className = 'tx-row';
+          const main = document.createElement('div');
+          main.className = 'tx-main';
+          const title = document.createElement('div');
+          title.className = 'tx-title';
+          title.textContent = t.desc;
+          const meta = document.createElement('div');
+          meta.className = 'tx-meta';
+          meta.textContent = `[${CATS[t.cat] || t.cat}] · ${new Date(t.date).toLocaleDateString('ru-RU')}`;
+          main.append(title, meta);
+
+          const right = document.createElement('div');
+          right.className = 'tx-right';
+          const amt = document.createElement('span');
+          amt.className = t.type === 'income' ? 'inc' : 'exp';
+          amt.textContent = `${t.type === 'income' ? '+' : '-'}${this.fmt(t.amt)}`;
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'del-btn';
+          del.textContent = '[X]';
+          del.onclick = () => {
+            this.state.transactions = this.state.transactions.filter((x) => x.id !== t.id);
+            this.save();
+            this.render();
+            this.toast('Удалено');
+          };
+          right.append(amt, del);
+          row.append(main, right);
+          list.appendChild(row);
+        });
+      }
+
+      add(type) {
+        const descEl = document.getElementById('desc');
+        const amtEl = document.getElementById('amt');
+        const catEl = document.getElementById('cat');
+        const desc = descEl.value.trim();
+        const amt = Number(amtEl.value);
+        if (!desc || !Number.isFinite(amt) || amt <= 0) return this.toast('Введите описание и сумму');
+        this.state.transactions.unshift({
+          id: Date.now() + Math.random(),
+          type,
+          desc,
+          amt: Math.round(amt * 100) / 100,
+          cat: catEl.value,
+          date: new Date().toISOString()
+        });
+        descEl.value = '';
+        amtEl.value = '';
+        this.save();
+        this.render();
+        this.toast('Записано');
+      }
+
+      bind() {
+        document.getElementById('addInc').onclick = () => this.add('income');
+        document.getElementById('addExp').onclick = () => this.add('expense');
+        ['fSearch', 'fType', 'fCat', 'fPeriod'].forEach((id) => {
+          document.getElementById(id).addEventListener('input', () => this.render());
+          document.getElementById(id).addEventListener('change', () => this.render());
+        });
+
+        document.getElementById('btnExport').onclick = () => {
+          const blob = new Blob([JSON.stringify(this.state, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `smart-finance-${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+        };
+
+        document.getElementById('btnCsv').onclick = () => {
+          const lines = ['date,type,category,description,amount', ...this.state.transactions.map((t) =>
+            `${t.date},${t.type},${t.cat},"${String(t.desc).replace(/"/g, '""')}",${t.amt}`
+          )];
+          const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `smart-finance-${new Date().toISOString().slice(0, 10)}.csv`;
+          a.click();
+        };
+
+        document.getElementById('importInput').onchange = async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          try {
+            const parsed = JSON.parse(await f.text());
+            if (!Array.isArray(parsed.transactions)) throw new Error();
+            this.state.transactions = parsed.transactions;
+            this.save();
+            this.render();
+            this.toast('Импортировано');
+          } catch (_) {
+            this.toast('Неверный JSON');
+          }
+          e.target.value = '';
+        };
+
+        const modal = document.getElementById('adminModal');
+        document.getElementById('btnAdmin').onclick = () => modal.classList.add('open');
+        document.getElementById('closeAdmin').onclick = () => modal.classList.remove('open');
+
+        document.getElementById('bgFileInput').onchange = (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            this.state.theme.bgUrl = String(reader.result);
+            this.applyTheme();
+            this.autoPaletteFromImage(this.state.theme.bgUrl);
+          };
+          reader.readAsDataURL(f);
+        };
+
+        document.getElementById('autoPaletteBtn').onclick = () => {
+          if (this.state.theme.bgUrl) this.autoPaletteFromImage(this.state.theme.bgUrl);
+        };
+
+        document.getElementById('toggleModeBtn').onclick = () => {
+          this.state.theme.light = !this.state.theme.light;
+          this.state.theme.bg = this.state.theme.light ? '#e9eef5' : '#0c1017';
+          this.state.theme.surface = this.state.theme.light ? '#ffffff' : '#131923';
+          this.state.theme.text = this.state.theme.light ? '#0f172a' : '#eef3f9';
+          this.applyTheme();
+        };
+
+        document.getElementById('rOverlay').oninput = (e) => {
+          this.state.theme.overlay = Number(e.target.value);
+          this.applyTheme();
+        };
+        document.getElementById('rBlur').oninput = (e) => {
+          this.state.theme.blur = Number(e.target.value);
+          this.applyTheme();
+        };
+
+        document.getElementById('saveThemeBtn').onclick = () => {
+          this.state.theme.bg = document.getElementById('cBg').value;
+          this.state.theme.surface = document.getElementById('cSurface').value;
+          this.state.theme.text = document.getElementById('cText').value;
+          this.state.theme.accent = document.getElementById('cAccent').value;
+          this.applyTheme();
+          this.save();
+          modal.classList.remove('open');
+          this.toast('Настройки сохранены');
+        };
+      }
+
+      toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(this._t);
+        this._t = setTimeout(() => el.classList.remove('show'), 2000);
+      }
+    }
+
+    new SmartFinanceAscii();
+  </script>
 </body>
 </html>
