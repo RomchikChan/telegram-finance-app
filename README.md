@@ -1,6 +1,6 @@
 <div align="center">
 
-# Lain Iwakura
+# 𝙻𝚊𝚒𝚗 𝙸𝚠𝚊𝚔𝚞𝚛𝚊
 
 **Личные финансы в эстетике ASCII.**
 
